@@ -144,7 +144,15 @@ describe("auth routes", function () {
       const response = await post("/api/auth/login", { email: "siyona@example.com" });
 
       expect(response.status).to.equal(400);
-      expect(response.body).to.deep.equal({ error: "Enter your password." });
+      expect(response.body).to.deep.equal({
+        error: "Enter your password.",
+        errors: [
+        {
+          field: "password",
+          message: "Enter your password.",
+        },
+        ],
+      });
     });
   });
 
@@ -173,7 +181,15 @@ describe("auth routes", function () {
 
       expect(missing.status).to.equal(400);
       expect(invalid.status).to.equal(400);
-      expect(invalid.body).to.deep.equal({ error: "Enter a valid email address." });
+      expect(invalid.body).to.deep.equal({
+        error: "Enter a valid email address.",
+        errors: [
+        {
+          field: "email",
+          message: "Enter a valid email address.",
+        },
+        ],
+      });
     });
   });
 
@@ -205,7 +221,15 @@ describe("auth routes", function () {
       const response = await post("/api/auth/reset-password", {});
 
       expect(response.status).to.equal(400);
-      expect(response.body).to.deep.equal({ error: "Enter a new password." });
+      expect(response.body).to.deep.equal({
+        error: "Enter a new password.",
+        errors: [
+        {
+          field: "newPassword",
+          message: "Enter a new password.",
+        },
+        ],
+      });
     });
 
     it("returns 400 when it's the same as the old password", async function () {
@@ -241,7 +265,15 @@ describe("auth routes", function () {
 
       expect(missing.status).to.equal(400);
       expect(invalid.status).to.equal(400);
-      expect(invalid.body).to.deep.equal({ error: "Use only letters, numbers, and underscores." });
+      expect(invalid.body).to.deep.equal({
+        error: "Use only letters, numbers, and underscores.",
+        errors: [
+        {
+          field: "username",
+          message: "Use only letters, numbers, and underscores.",
+        },
+        ],
+      });
     });
   });
 });

@@ -1,3 +1,4 @@
+
 /**
  * PATCH /api/users/me/password
  *
@@ -8,7 +9,15 @@
  */
 
 const express = require("express");
-const { changePassword, validateUsername, isUsernameAvailable } = require("../logic/users");
+const { body, query } = require("express-validator");
+
+const {
+  changePassword,
+  validateUsername,
+  isUsernameAvailable,
+} = require("../logic/users");
+
+const validateRequest = require("../middleware/validateRequest");
 
 const { currentUserId } = require("../data/demoData");
 const { getUserProfile, updateCurrentProfile } = require("../logic/profiles");
@@ -24,16 +33,25 @@ function sendProfile(userId, res) {
 }
 
 // Literal paths must precede /users/:id so availability is not a profile ID.
-router.get("/users/username-available", (req, res) => {
-  const { username } = req.query;
-
-  const problem = validateUsername(username);
-  if (problem) {
-    return res.status(400).json({ error: problem });
+router.get(
+  "/users/username-available",
+  [
+    query("username")
+      .isString()
+      .withMessage("Pick a username.")
+      .bail()
+      .custom((value) => {
+        const problem = validateUsername(value);
+        if (problem) throw new Error(problem);
+        return true;
+      }),
+    validateRequest,
+  ],
+  (req, res) => {
+    const { username } = req.query;
+    res.json({ available: isUsernameAvailable(username) });
   }
-
-  res.json({ available: isUsernameAvailable(username) });
-});
+);
 
 router.get("/users/search", (req, res) => {
   // Same guard as /friends: Express 5 turns ?q=a&q=b into an array
@@ -50,31 +68,41 @@ router.patch("/users/me", (req, res) => {
   return res.json(result.profile);
 });
 
-router.patch("/users/me/password", (req, res) => {
-  const body = req.body || {};
-  const { currentPassword, newPassword } = body;
+router.patch(
+  "/users/me/password",
+  [
+    body("currentPassword")
+      .isString()
+      .withMessage("Enter your current password.")
+      .bail()
+      .notEmpty()
+      .withMessage("Enter your current password."),
+    body("newPassword")
+      .isString()
+      .withMessage("Enter a new password.")
+      .bail()
+      .notEmpty()
+      .withMessage("Enter a new password."),
+    validateRequest,
+  ],
+  (req, res) => {
+    const { currentPassword, newPassword } = req.body;
 
-  if (typeof currentPassword !== "string" || !currentPassword) {
-    return res.status(400).json({ error: "Enter your current password." });
-  }
-  if (typeof newPassword !== "string") {
-    return res.status(400).json({ error: "Enter a new password." });
-  }
+    const result = changePassword({ currentPassword, newPassword });
 
-  const result = changePassword({ currentPassword, newPassword });
+    if (!result.ok && result.reason === "missing_user") {
+      return res.status(404).json({ error: "We could not find your account." });
+    }
+    if (!result.ok && result.reason === "wrong_password") {
+      return res.status(401).json({ error: "Your current password is wrong." });
+    }
+    if (!result.ok) {
+      return res.status(400).json({ error: result.error });
+    }
 
-  if (!result.ok && result.reason === "missing_user") {
-    return res.status(404).json({ error: "We could not find your account." });
+    // Never send the password back.
+    res.json({ ok: true });
   }
-  if (!result.ok && result.reason === "wrong_password") {
-    return res.status(401).json({ error: "Your current password is wrong." });
-  }
-  if (!result.ok) {
-    return res.status(400).json({ error: result.error });
-  }
-
-  // Never send the password back.
-  res.json({ ok: true });
-});
+);
 
 module.exports = router;
