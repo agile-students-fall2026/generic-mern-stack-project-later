@@ -1,12 +1,12 @@
-# ibuting to Later
+# Contributing to Later
 
-This document is a act between everyone who works on this project: team members, collaborators, and outside ibutors. By opening a pull request, you agree to the rules and processes described here.
+This document is a contract between everyone who works on this project: team members, collaborators, and outside contributors. By opening a pull request, you agree to the rules and processes described here.
 
 ## Table of Contents
 
 1. [Team Norms](#1-team-norms)
 2. [Git Workflow](#2-git-workflow)
-3. [Rules of ibuting](#3-rules-of-ibuting)
+3. [Rules of Contributing](#3-rules-of-ibuting)
 4. [Local Development Setup](#4-local-development-setup)
 5. [Building and Testing](#5-building-and-testing)
 6. [Getting Help](#6-getting-help)
@@ -19,7 +19,7 @@ These are commitments we make to each other. They reflect how our team actually 
 
 ### Team Values
 
-- **Respect:** We treat teammates and ibutors with courtesy and assume good intent.
+- **Respect:** We treat teammates and contributors with courtesy and assume good intent.
 - **Honesty:** We report our real progress, admit mistakes and blockers early, and credit others' work. We never claim work we did not do, and we never hide a broken build or a missed task.
 - **Accountability:** We do what we say we will do. If we cannot, we say so as early as possible.
 - **Quality:** We write high-quality code and review each other's work carefully.
@@ -27,7 +27,7 @@ These are commitments we make to each other. They reflect how our team actually 
 ### How We Work Together
 
 - Our main communication channel is **Instagram**.
-- Every member commits work under their own GitHub account so ibutions are visible.
+- Every member commits work under their own GitHub account so contributions are visible.
 - If you need help, send a message in the team chat describing the problem and what you have already tried. Other members respond within two hours.
 
 ### Sprint Cadence
@@ -99,9 +99,9 @@ We use a **feature-branch workflow**. No one commits directly to `main`; all cha
 
 ---
 
-## 3. Rules of ibuting
+## 3. Rules of Contributing
 
-### How and What You Can ibute
+### How and What You Can Contribute
 
 - Report bugs and suggest features by opening an issue.
 - Fix bugs, build features, write tests, or improve documentation from open issues on the task board.
@@ -140,7 +140,7 @@ Every pull request must:
 
 ## 4. Local Development Setup
 
-Follow these instructions to set up your local environment and start ibuting.
+Follow these instructions to set up your local environment and start contributing.
 
 ### Prerequisites
 
@@ -205,7 +205,16 @@ Once your environment works, develop on your feature branch and submit your chan
 
 ## 5. Building and Testing
 
-To be added once the project reaches the build and testing stage (after Sprint 0).
+### Request Validation
+
+Routes that accept request data should use `express-validator` to validate input before running route logic.
+
+1. Import the appropriate validator (`body()` for request bodies or `query()` for query parameters) from `express-validator`.
+2. Add validation rules with clear, user-friendly error messages.
+3. Include the shared `validateRequest` middleware after the validation rules.
+4. Keep business logic and checks that depend on application data in the existing logic layer.
+
+The shared middleware returns a `400` response with an `error` message and an `errors` array containing the relevant field names and messages. Use this middleware consistently instead of writing separate validation-error responses in each route.
 
 ---
 
