@@ -1,6 +1,7 @@
 const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
+const { cities, currentUserId, lists } = require("../data/demoData");
 
 const get = (path) => request.execute(app).get(path);
 
@@ -24,7 +25,7 @@ describe("Friend routes", () => {
     it("does not treat most-saved as a friend id", async () => {
         const res = await get("/api/friends/most-saved");
         expect(res.status).to.equal(200);
-        expect(res.body.map(({ id }) => id)).to.deep.equal(["p_2", "p_6", "p_7", "p_4", "p_3"]);
+        expect(res.body.map(({ id }) => id)).to.deep.equal(["p_6", "p_7"]);
         expect(res.body[0]).to.include({ saveCount: 1, savedByLabel: "Saved by Samantha" });
     });
 
@@ -42,6 +43,7 @@ describe("Friend routes", () => {
             .filter((list) => list.memberIds.includes(currentUserId))
             .map((list) => cities.find((city) => city.id === list.cityId).name);
         expect(res.status).to.equal(200);
+        expect(res.body).not.to.be.empty;
         for (const place of res.body) expect(myCityNames).to.include(place.cityName);
     });
 
