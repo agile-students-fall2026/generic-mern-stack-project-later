@@ -55,6 +55,14 @@ describe("PATCH /api/users/me/password", function () {
     const response = await changePassword({ newPassword: "newpass456" });
 
     expect(response.status).to.equal(400);
-    expect(response.body).to.deep.equal({ error: "Enter your current password." });
+    expect(response.body).to.deep.equal({
+      error: "Enter your current password.",
+      errors: [
+      {
+        field: "currentPassword",
+        message: "Enter your current password.",
+      },
+      ],
+    });
   });
 });

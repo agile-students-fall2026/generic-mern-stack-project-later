@@ -1,5 +1,5 @@
 import Button from './Button'
- 
+
 // Each choice carries its own colours. The "!" keeps them winning over the
 // btn-primary styles that Button adds, including its hover colour.
 const choices = [
@@ -7,7 +7,7 @@ const choices = [
   { value: 'down', label: 'Down for it', color: 'bg-powder! text-ink! hover:bg-powder!' },
   { value: 'pass', label: 'Hard pass', color: 'bg-subtle! text-ink! hover:bg-subtle!' },
 ]
- 
+
 // The parent saves the choice and supplies the latest counts.
 export default function VoteChips({
   value = null,
@@ -17,18 +17,18 @@ export default function VoteChips({
   label = 'Are you in?',
 }) {
   const cannotVote = disabled || typeof onChange !== 'function'
- 
+
   return (
     <fieldset disabled={cannotVote} className="m-0 min-w-0 border-0 p-0">
       <legend className="mb-2 text-sm font-semibold text-ink">{label}</legend>
- 
+
       <div className="grid grid-cols-3 gap-2">
         {choices.map((choice) => {
           const selected = value === choice.value
           const total = counts?.[choice.value]
           // Show zero, but hide missing or invalid counts.
           const showCount = Number.isSafeInteger(total) && total >= 0
- 
+
           return (
             <Button
               key={choice.value}
@@ -59,4 +59,3 @@ export default function VoteChips({
     </fieldset>
   )
 }
- 
