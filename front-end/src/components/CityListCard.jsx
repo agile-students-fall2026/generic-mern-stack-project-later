@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import './CityListCard.css'
 import AvatarStack from './AvatarStack.jsx'
 
 /**
@@ -13,10 +12,13 @@ export default function CityListCard({ city }) {
 
   return (
     // link (not <a>) so navigation happens client-side without a page reload
-    <Link to={`/city/${id}`} className="city-card">
+    <Link
+      to={`/city/${id}`}
+      className="mx-4 mb-3 flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-white p-4 text-inherit no-underline shadow-[0_1px_4px_rgba(0,0,0,0.08)] transition-colors duration-150 hover:border-[var(--color-brand)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--color-brand)]"
+    >
       <div className="city-card__info">
-        <h3 className="city-card__city">{name}</h3>
-        <p className="city-card__count">
+        <h3 className="m-0 text-[1.1rem]">{name}</h3>
+        <p className="mt-1 mb-0 text-[0.9rem] text-[#666]">
           {placeCount} {placeCount === 1 ? 'place' : 'places'}
         </p>
       </div>
