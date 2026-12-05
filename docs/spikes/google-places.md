@@ -59,7 +59,7 @@ This is 10 hand-picked NYC posts, so treat the numbers as indicators, not accura
    - **Suggested Matches:** several results, or several branches with the same name (chains: Little Ruby's, Pasta de Pasta)
    - **Manual search:** no usable name extracted, 0 results, or a list video ("top 10 spots")
 4. **Area tags are useful as a location bias.** "Chinatown", "West Village", etc. aren't places to save, but they can go in the request's `locationBias` to narrow the caption search.
-5. **For T19, `locality` is missing in Brooklyn.** Ozakaya came back with no `locality`, only `sublocality_level_1: Brooklyn` and `administrative_area_level_2: Kings County`. Manhattan results had `locality: New York`. Reading only `locality` would leave Brooklyn places with no city. Suggested fallback: `locality` → `postal_town` → `administrative_area_level_2` / `sublocality`, then map NYC boroughs to "New York". Siyona to decide in T19.
+5. **For T19, `locality` is missing in Brooklyn.** Ozakaya came back with no `locality`, only `sublocality_level_1: Brooklyn` and `administrative_area_level_2: Kings County`. Manhattan results had `locality: New York`. Reading only `locality` would leave Brooklyn places with no city. Suggested fallback: `locality` → `postal_town` → `administrative_area_level_2` / `sublocality`, then map NYC boroughs to "New York". Siyona and Inoo to decide in T19 / T21.
 6. **Multi-place videos:** a TikTok has at most one location tag, so a list video can't produce one place. Send it to manual search.
 
 ## Field mask for T16
@@ -69,12 +69,33 @@ This is 10 hand-picked NYC posts, so treat the numbers as indicators, not accura
 
 - Every field was used by the pipeline. Nothing was missing.
 - `addressComponents` is needed for the city (T19), `location` for the map pin (T24/T25), `googleMapsUri` for an "Open in Google Maps" link.
-- Google bills each request at the most expensive tier of any field in the mask. These fields put Text Search in the **Pro** tier. **TODO: confirm the tier on Google's Places API pricing page before merging.** Don't add `rating`, `photos`, opening hours or reviews "just in case"; those move us to a more expensive tier.
+- Google bills each request at the most expensive tier of any field in the mask. Don't add `rating`, `photos`, opening hours or reviews "just in case"; those move the request to a more expensive tier.
 - Use `pageSize` 5. Suggested Matches doesn't need more.
+- **Open question:** confirm the exact pricing tier for this mask on Google's Places API pricing page before Sprint 4.
+
+## Extraction output (contract for T17)
+
+The TikTok extraction module (Aashma) returns this. T17 can stub it until the module merges.
+
+    {
+      platform: "tiktok",
+      url: "<resolved full URL>",
+      status: "ok" | "unavailable",
+      locationTag: { name, address, city, kind: "venue" | "area" } | null,
+      caption: string | null,
+      pinText: string | null
+    }
+
+- `status: "unavailable"`: TikTok blocked the request or the page had no post data. Go straight to manual search.
+- `kind: "area"`: city or neighborhood only. Use it as `locationBias`, never as the place.
+- `pinText`: text after 📍/📌 up to the first `#`. Prefer it over the full caption as the query.
+- Query order: venue tag (if its city agrees with the caption) → `pinText` → cleaned caption → manual search.
 
 ## Storing Google data
 
-Keep the Google place ID permanently (allowed). **TODO: confirm in Google's Places terms how long other fields like coordinates and names may be cached**, and pass the answer to Siyona for S3. This spike only commits place IDs and names for that reason.
+Keep the Google place ID permanently. This spike only commits place IDs, names and address parts, not coordinates or full addresses.
+
+**Open question for S3 (Siyona):** confirm in Google's Places terms how long other fields (coordinates, names, addresses) may be cached, and whether we need a "fetched at" date with refresh.
 
 ## Limitations
 
