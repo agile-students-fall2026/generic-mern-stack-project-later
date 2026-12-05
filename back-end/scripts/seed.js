@@ -2,18 +2,29 @@ const path = require("node:path");
 const mongoose = require("mongoose");
 const { buildSeed } = require("./seedData");
 const User = require("../models/User");
+const City = require("../models/city");
+const List = require("../models/list");
+
 async function seedDatabase(connection) {
   if (connection.db.databaseName !== "later") {
     throw new Error("Only the later database can be seeded.");
   }
   const documents = await buildSeed();
+  const models = new Map([City, List].map((model) => {
+    const boundModel = connection.models[model.modelName] || connection.model(model.modelName, model.schema);
+    return [model.collection.collectionName, boundModel];
+  }));
+  for (const model of models.values()) await model.createIndexes();
   const session = await connection.startSession();
   try {
     await session.withTransaction(async () => {
       for (const [name, rows] of Object.entries(documents)) {
         const collection = connection.db.collection(name);
         await collection.deleteMany({}, { session });
-        if (rows.length) await collection.insertMany(rows, { session });
+        if (rows.length) {
+          const target = models.get(name) || collection;
+          await target.insertMany(rows, { session });
+        }
       }
     });
   } finally {
