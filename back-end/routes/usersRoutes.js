@@ -10,11 +10,11 @@
 
 const express = require("express");
 const { body, query } = require("express-validator");
+const User = require("../models/User");
 
 const {
   changePassword,
   validateUsername,
-  isUsernameAvailable,
 } = require("../logic/users");
 
 const validateRequest = require("../middleware/validateRequest");
@@ -47,9 +47,10 @@ router.get(
       }),
     validateRequest,
   ],
-  (req, res) => {
-    const { username } = req.query;
-    res.json({ available: isUsernameAvailable(username) });
+    async (req, res) => {
+    const wanted = String(req.query.username).trim().toLowerCase();
+    const taken = await User.exists({ username: wanted });
+    res.json({ available: !taken });
   }
 );
 

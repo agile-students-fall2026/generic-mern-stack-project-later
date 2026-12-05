@@ -45,10 +45,10 @@ router.post(
       .withMessage("Enter a password."),
     validateRequest,
   ],
-  (req, res) => {
+    async (req, res) => {
     const { username, name, email, password } = req.body;
 
-    const result = signup({ username, name, email, password });
+    const result = await signup({ username, name, email, password });
 
     if (!result.ok && result.reason === "username_taken") {
       return res.status(409).json({ error: result.error });
@@ -57,8 +57,8 @@ router.post(
       return res.status(400).json({ error: result.error });
     }
 
-    // The middleware in app.js strips the password from this response.
-    res.status(201).json(result.user);
+    // The middleware in app.js strips the password hash from the user.
+    res.status(201).json({ token: result.token, user: result.user });
   }
 );
 
@@ -82,18 +82,18 @@ router.post(
       .withMessage("Enter your password."),
     validateRequest,
   ],
-  (req, res) => {
+    async (req, res) => {
     const body = req.body;
     const identifier = body.email || body.usernameOrEmail;
     const { password } = body;
 
-    const result = login({ identifier, password });
+    const result = await login({ identifier, password });
 
     if (!result.ok) {
       return res.status(401).json({ error: "Wrong email or password." });
     }
 
-    res.json(result.user);
+    res.json({ token: result.token, user: result.user });
   }
 );
 
