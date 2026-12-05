@@ -1,17 +1,23 @@
 import { api } from './client.js'
+import { setToken, clearToken } from './token.js'
 
-// POST /api/auth/login   ("Username or email" is sent as `email`)
-export function login(usernameOrEmail, password) {
-  return api.post('/api/auth/login', { email: usernameOrEmail, password })
+// The server returns { token, user }. We save the token and return the user.
+export async function login(usernameOrEmail, password) {
+  const { token, user } = await api.post('/api/auth/login', { email: usernameOrEmail, password })
+  setToken(token)
+  return user
 }
 
 // POST /api/auth/signup
-export function signup({ username, email, password }) {
-  return api.post('/api/auth/signup', { username, email, password })
+export async function signup({ username, email, password }) {
+  const { token, user } = await api.post('/api/auth/signup', { username, email, password })
+  setToken(token)
+  return user
 }
 
 // POST /api/auth/logout
-export function logout() {
+export async function logout() {
+  clearToken()
   return api.post('/api/auth/logout', {})
 }
 
