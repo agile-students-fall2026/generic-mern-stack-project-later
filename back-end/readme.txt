@@ -1,6 +1,14 @@
 Testing the Later back end
 
 From the back-end directory, run npm install, then npm test.
+
+Set MONGODB_URI_TEST in your environment or back-end/.env to a MongoDB URI
+whose database name is later-test. The root hooks clear test collections before
+the first suite and after each top-level suite, preserving indexes. If a suite
+closes the application connection, the hooks reopen it for the next suite.
+A separate connection holds the database lock so only one run can use later-test.
+Use test/support/fixtures.js to insert linked demo records in one transaction
+on Atlas or a local replica set. The helper returns the inserted documents.
 Run npm run coverage to see which lines and branches the tests exercise.
 
 For a new route, add a file under test/ ending in .test.js.
