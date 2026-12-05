@@ -7,6 +7,10 @@
  * Recursively clean one value (array, object, or primitive).
  */
 function stripPasswordsFromValue(value) {
+  if (value && typeof value.toJSON === "function") {
+    value = value.toJSON();
+  }
+  
   if (Array.isArray(value)) {
     return value.map(stripPasswordsFromValue);
   }
@@ -15,7 +19,7 @@ function stripPasswordsFromValue(value) {
     const cleaned = {};
 
     for (const key of Object.keys(value)) {
-      if (key === "password") {
+      if (key === "password"|| key === "passwordHash") {
         continue;
       }
       cleaned[key] = stripPasswordsFromValue(value[key]);

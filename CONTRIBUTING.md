@@ -6,7 +6,7 @@ This document is a contract between everyone who works on this project: team mem
 
 1. [Team Norms](#1-team-norms)
 2. [Git Workflow](#2-git-workflow)
-3. [Rules of Contributing](#3-rules-of-contributing)
+3. [Rules of Contributing](#3-rules-of-ibuting)
 4. [Local Development Setup](#4-local-development-setup)
 5. [Building and Testing](#5-building-and-testing)
 6. [Getting Help](#6-getting-help)
@@ -205,7 +205,16 @@ Once your environment works, develop on your feature branch and submit your chan
 
 ## 5. Building and Testing
 
-To be added once the project reaches the build and testing stage (after Sprint 0).
+### Request Validation
+
+Routes that accept request data should use `express-validator` to validate input before running route logic.
+
+1. Import the appropriate validator (`body()` for request bodies or `query()` for query parameters) from `express-validator`.
+2. Add validation rules with clear, user-friendly error messages.
+3. Include the shared `validateRequest` middleware after the validation rules.
+4. Keep business logic and checks that depend on application data in the existing logic layer.
+
+The shared middleware returns a `400` response with an `error` message and an `errors` array containing the relevant field names and messages. Use this middleware consistently instead of writing separate validation-error responses in each route.
 
 ---
 
