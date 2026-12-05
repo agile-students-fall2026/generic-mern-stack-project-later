@@ -1,0 +1,607 @@
+{
+  "checkedAt": "2026-12-05T02:25:44.287Z",
+  "fieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.addressComponents,places.types,places.primaryType,places.googleMapsUri",
+  "limitation": "Small hand-picked set of real NYC-heavy TikToks. Name matching is substring-based and does not verify the branch.",
+  "hitRate": {
+    "tag": {
+      "queries": 2,
+      "top1": 2,
+      "top5": 2
+    },
+    "caption": {
+      "queries": 8,
+      "top1": 6,
+      "top5": 6
+    }
+  },
+  "byBucket": {
+    "caption-only": {
+      "tag": {
+        "queries": 0,
+        "top1": 0,
+        "top5": 0
+      },
+      "caption": {
+        "queries": 1,
+        "top1": 1,
+        "top5": 1
+      }
+    },
+    "mention": {
+      "tag": {
+        "queries": 0,
+        "top1": 0,
+        "top5": 0
+      },
+      "caption": {
+        "queries": 4,
+        "top1": 2,
+        "top5": 2
+      }
+    },
+    "venue-tag": {
+      "tag": {
+        "queries": 2,
+        "top1": 2,
+        "top5": 2
+      },
+      "caption": {
+        "queries": 2,
+        "top1": 2,
+        "top5": 2
+      }
+    },
+    "pin": {
+      "tag": {
+        "queries": 0,
+        "top1": 0,
+        "top5": 0
+      },
+      "caption": {
+        "queries": 1,
+        "top1": 1,
+        "top5": 1
+      }
+    }
+  },
+  "falsePositiveRisk": [
+    {
+      "url": "https://www.tiktok.com/@britt_lam/video/7590072056360832311",
+      "mode": "caption",
+      "topName": "Diner 24 NYC"
+    },
+    {
+      "url": "https://www.tiktok.com/@nomadjeffy/video/7647155425435045133",
+      "mode": "caption",
+      "topName": "Please Don't Tell"
+    }
+  ],
+  "missingLocality": [
+    {
+      "url": "https://www.tiktok.com/@c.ndyc/video/7533449975771057439",
+      "name": "Ozakaya",
+      "sublocality": "Brooklyn",
+      "adminArea2": "Kings County"
+    }
+  ],
+  "medianLatencyMs": 418,
+  "errors": 0,
+  "runs": [
+    {
+      "url": "https://www.tiktok.com/@britt_lam/video/7590072056360832311",
+      "bucket": "caption-only",
+      "mode": "caption",
+      "textQuery": "another year of eating :)",
+      "expected": null,
+      "rank": null,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 511,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJ4fmKgqVZwokRlxUP-2LMhkc",
+          "name": "Diner 24 NYC",
+          "primaryType": "diner",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJqfd3jX9ZwokRS1hCsvCFcE8",
+          "name": "Rosemary's East",
+          "primaryType": "italian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJuXzLC_pZwokRC8-tukvnajc",
+          "name": "SAPERAVI",
+          "primaryType": "eastern_european_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJt7fMLIlZwokRCRtM9bNDg78",
+          "name": "Balthazar",
+          "primaryType": "french_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJOUO7oyJZwokRwY2f-BPuPW4",
+          "name": "Red Onion – Royal Kitchen to Table",
+          "primaryType": "indian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@pictureperfectluis/video/7509600832866897183",
+      "bucket": "mention",
+      "mode": "caption",
+      "textQuery": "This restaurant is offering one of the best steak frites deals in NYC – Lori Jayne @LoriJayneBK : INSIDE ALPHAVILLE, 140 Wilson Ave, Brooklyn, NY 11237 Price: $20",
+      "expected": "Lori Jayne",
+      "rank": 0,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 393,
+      "resultCount": 0,
+      "top": []
+    },
+    {
+      "url": "https://www.tiktok.com/@pickle.chlo/video/7557932332817190199",
+      "bucket": "mention",
+      "mode": "caption",
+      "textQuery": "have you tried this CRISP korean fried chicken that only costs $12 a platter (6 large pieces)? not only the fried chicken was super good, they also offer all kinds of korean dishes and snacks 🇰🇷 @kbapandwings Midtown, NYC",
+      "expected": "K-Bap & Wings",
+      "rank": 0,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 408,
+      "resultCount": 0,
+      "top": []
+    },
+    {
+      "url": "https://www.tiktok.com/@nomadjeffy/video/7647155425435045133",
+      "bucket": "caption-only",
+      "mode": "caption",
+      "textQuery": "Here are my top 10 food spots you have to try on your next trip to New York City From iconic NYC classics to local favorites, these are the spots I’d recommend to any friend visiting the city for the first time. 10. gothamburgersocialclub 9. anitagelatousa 8. wahfungno1 7. apollobagels 6. cultureespresso 5. lindustriebk 4. eileenscheesecake 3. lostacos1 2. thehalalguys 1. katzsdeli Which one are you trying first? Follow nomadjeffy for more NYC food and travel tips!",
+      "expected": null,
+      "rank": null,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 514,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJb67-ZZ1ZwokRRxBYr3GlFp0",
+          "name": "Please Don't Tell",
+          "primaryType": "cocktail_bar",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJCar0f49ZwokR6ozLV-dHNTE",
+          "name": "Katz's Delicatessen",
+          "primaryType": "deli",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJm9ZmFPtYwokR4GjMlk_y7Fg",
+          "name": "Monkey Bar",
+          "primaryType": "american_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJ3dbcl41ZwokRouIrXtQ5erk",
+          "name": "Shuka",
+          "primaryType": "mediterranean_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJTwH7JrNZwokRbyg6mhXQSOo",
+          "name": "Little Ruby's - West Village",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@caleighhorrigan/video/7697460523549445389",
+      "bucket": "venue-tag",
+      "mode": "tag",
+      "textQuery": "Bar Lola, 346 W 46th St, New York, NY 10036, USA",
+      "expected": "Bar Lola",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 510,
+      "resultCount": 1,
+      "top": [
+        {
+          "placeId": "ChIJqe0ymHlZwokRmSHBS_Hr1QI",
+          "name": "Bar Lola",
+          "primaryType": "cocktail_bar",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@caleighhorrigan/video/7697460523549445389",
+      "bucket": "venue-tag",
+      "mode": "caption",
+      "textQuery": "@barlolanyc is the place to be",
+      "expected": "Bar Lola",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 305,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJqe0ymHlZwokRmSHBS_Hr1QI",
+          "name": "Bar Lola",
+          "primaryType": "cocktail_bar",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJHZigegBZwokRWh80A__yZaA",
+          "name": "Lola's",
+          "primaryType": "american_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJK5s9tGlZwokRHN1qPNcfPC4",
+          "name": "Lola's Rooftop",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJ2Zurz-RZwokRpX0gRYFOKhQ",
+          "name": "The LOLA - Waterfront Restaurant & Lounge",
+          "primaryType": "restaurant",
+          "locality": "Hoboken",
+          "sublocality": null,
+          "adminArea2": "Hudson County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJv_TuQzf3wokR15UJp8x-TUQ",
+          "name": "Lola La Marina",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@johnnyeatsnyc/video/7706302420829130014",
+      "bucket": "pin",
+      "mode": "caption",
+      "textQuery": "$7 Korean fried chicken rice bowl 139 Hester st",
+      "expected": "Lululala",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 307,
+      "resultCount": 1,
+      "top": [
+        {
+          "placeId": "ChIJV_CPLQBbwokRzZAtfDz6kdw",
+          "name": "Lululala",
+          "primaryType": "korean_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@anayaaalife/video/7705595438031736077",
+      "bucket": "mention",
+      "mode": "caption",
+      "textQuery": "$10 korean fried rice in nyc yes pleaseee ‍ lululala 139 hester st in the video is the large fried chicken bowl over rice for $10- the small is $7:) I post all of my food deals on the “nahla” app and it’s such an affordable way to dine in nyc! @nahlalocaldeals",
+      "expected": "Lululala",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 418,
+      "resultCount": 1,
+      "top": [
+        {
+          "placeId": "ChIJV_CPLQBbwokRzZAtfDz6kdw",
+          "name": "Lululala",
+          "primaryType": "korean_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@marisselaaa__/video/7524917929318599991",
+      "bucket": "venue-tag",
+      "mode": "tag",
+      "textQuery": "Pasta de Pasta, 221 Nguyễn Thiện Thuật, Lộc Thọ, Nha Trang, Khánh Hòa 650000, Vietnam",
+      "expected": "Pasta de Pasta",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 415,
+      "resultCount": 2,
+      "top": [
+        {
+          "placeId": "ChIJ2z4hxB9ncDERc40Ts1ijzy0",
+          "name": "Pasta de Pasta",
+          "primaryType": "italian_restaurant",
+          "locality": "Nha Trang",
+          "sublocality": null,
+          "adminArea2": null,
+          "country": "VN",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJGd-wGQBncDERgfd_-TaylNs",
+          "name": "Pinsa De Roma - Authentic Roma Pizza-Pasta Restaurant.",
+          "primaryType": "italian_restaurant",
+          "locality": "Nha Trang",
+          "sublocality": null,
+          "adminArea2": null,
+          "country": "VN",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@marisselaaa__/video/7524917929318599991",
+      "bucket": "venue-tag",
+      "mode": "caption",
+      "textQuery": "Pasta de pasta was SO good for grab and go cheap pasta we all really enjoyed what we got!!! You have to try !",
+      "expected": "Pasta de Pasta",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 559,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJS_F8t5lZwokRewskQW2Tzk8",
+          "name": "Pasta de Pasta",
+          "primaryType": "italian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJj7fyJwBZwokR1YEDxe9TbE8",
+          "name": "Pasta de Pasta",
+          "primaryType": "italian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJ8aHLpR9ZwokRvJa7UWwQWY8",
+          "name": "House of Pasta NYC",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJPf9kouVZwokRyCMEj0VQ928",
+          "name": "Pasta Lab NYC",
+          "primaryType": "food_store",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJdcva7sdZwokRItkUEXwsf5Q",
+          "name": "Pastasole",
+          "primaryType": "italian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@c.ndyc/video/7533449975771057439",
+      "bucket": "mention",
+      "mode": "caption",
+      "textQuery": "one of the best Japanese hidden gems in brooklyn, nyc ⋆⭒𓆟⋆｡˚𖦹 𓆜✩⋆ every single dish was outstanding, will def be back ty for the invite!! @Ozakaya # # # # #",
+      "expected": "Ozakaya",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 295,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJcdtiwplbwokRcYySLGqp37M",
+          "name": "Ozakaya",
+          "primaryType": "japanese_restaurant",
+          "locality": null,
+          "sublocality": "Brooklyn",
+          "adminArea2": "Kings County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJ46mGJjtZwokRTn4GKcnwMTs",
+          "name": "konya NYC",
+          "primaryType": "japanese_restaurant",
+          "locality": null,
+          "sublocality": "Brooklyn",
+          "adminArea2": "Kings County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJ39bSFABdwokR05BHt42BmR4",
+          "name": "TORA NYC",
+          "primaryType": "japanese_restaurant",
+          "locality": null,
+          "sublocality": "Brooklyn",
+          "adminArea2": "Kings County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJca2ebQBbwokRTjTkh72DWPE",
+          "name": "idashi Omakase",
+          "primaryType": "japanese_restaurant",
+          "locality": null,
+          "sublocality": "Brooklyn",
+          "adminArea2": "Kings County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJAb_lmHVZwokRVgs44dVnIlg",
+          "name": "Nozomi NYC @Williamsburg",
+          "primaryType": "japanese_restaurant",
+          "locality": null,
+          "sublocality": "Brooklyn",
+          "adminArea2": "Kings County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    },
+    {
+      "url": "https://www.tiktok.com/@savedyouaplace/video/7586012211122818359",
+      "bucket": "caption-only",
+      "mode": "caption",
+      "textQuery": "Little Ruby’s — West Village, New York City This is the perfect affordable dinner restaurant in New York City. They have delicious food, I loved the steak frites and chicken schnitzel. It’s such a cute NYC date night spot.",
+      "expected": "Little Ruby's",
+      "rank": 1,
+      "status": 200,
+      "error": null,
+      "elapsedMs": 786,
+      "resultCount": 5,
+      "top": [
+        {
+          "placeId": "ChIJTwH7JrNZwokRbyg6mhXQSOo",
+          "name": "Little Ruby's - West Village",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJeSToyohZwokRVHVIMsXPIUk",
+          "name": "Little Ruby's - Mulberry Street",
+          "primaryType": "restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJK5v5ighZwokROtdIRyEVYSM",
+          "name": "Little Ruby's",
+          "primaryType": "australian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJTX6hP5NZwokR93muGu7l4X0",
+          "name": "Little Owl",
+          "primaryType": "american_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        },
+        {
+          "placeId": "ChIJN-YZAHNZwokRfCSd6SaZWUc",
+          "name": "Lume West Village",
+          "primaryType": "italian_restaurant",
+          "locality": "New York",
+          "sublocality": "Manhattan",
+          "adminArea2": "New York County",
+          "country": "US",
+          "hasLocation": true
+        }
+      ]
+    }
+  ]
+}
