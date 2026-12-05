@@ -2,6 +2,7 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { votes } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
 describe("Vote routes", function () {
     // castVote edits the votes array, so restore it after every test.
@@ -14,10 +15,10 @@ describe("Vote routes", function () {
     });
 
     function getVotes(id) {
-        return request.execute(app).get(`/api/saved-places/${id}/votes`);
+        return request.execute(app).get(`/api/saved-places/${id}/votes`).set(authHeader());
     }
     function vote(id, body) {
-        return request.execute(app).put(`/api/saved-places/${id}/vote`).send(body);
+        return request.execute(app).put(`/api/saved-places/${id}/vote`).set(authHeader()).send(body);
     }
 
     describe("GET /api/saved-places/:id/votes", function () {

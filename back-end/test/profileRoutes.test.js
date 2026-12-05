@@ -4,9 +4,10 @@ const app = require("../app");
 const {
   categories, cities, currentUserId, lists, savedPlaces, users, visits,
 } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
-const get = (path) => request.execute(app).get(path);
-const patchMe = (body) => request.execute(app).patch("/api/users/me").send(body);
+const get = (path) => request.execute(app).get(path).set(authHeader());
+const patchMe = (body) => request.execute(app).patch("/api/users/me").set(authHeader()).send(body);
 
 describe("Profile routes", function () {
   const me = users.find((user) => user.id === currentUserId);

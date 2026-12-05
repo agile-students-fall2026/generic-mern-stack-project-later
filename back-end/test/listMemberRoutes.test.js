@@ -2,10 +2,11 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { lists, listInvites } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
-const get = (path) => request.execute(app).get(`/api${path}`);
+const get = (path) => request.execute(app).get(`/api${path}`).set(authHeader());
 const send = (body, listId = "l_2") =>
-  request.execute(app).post(`/api/lists/${listId}/invites`).send(body);
+  request.execute(app).post(`/api/lists/${listId}/invites`).set(authHeader()).send(body);
 
 describe("List member and outgoing invitation routes", () => {
   let originalInvites;

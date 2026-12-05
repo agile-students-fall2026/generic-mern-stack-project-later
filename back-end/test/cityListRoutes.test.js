@@ -1,12 +1,15 @@
 const { expect } = require("chai");
 const { request } = require("chai-http");
+
 const app = require("../app");
 const { votes } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
+
 
 describe("City list routes", () => {
   it("returns the current user's lists with the same header as the city page", async () => {
-    const home = await request.execute(app).get("/api/lists");
-    const city = await request.execute(app).get("/api/cities/c_paris");
+    const home = await request.execute(app).get("/api/lists").set(authHeader());
+    const city = await request.execute(app).get("/api/cities/c_paris").set(authHeader());
 
     expect(home.status).to.equal(200);
     expect(city.status).to.equal(200);
@@ -23,8 +26,8 @@ describe("City list routes", () => {
 
   for (const suffix of ["", "/places"]) {
     it(`returns the same 404 for an unaccepted invite and a missing city (${suffix || "header"})`, async () => {
-      const invited = await request.execute(app).get(`/api/cities/c_nyc${suffix}`);
-      const missing = await request.execute(app).get(`/api/cities/unknown${suffix}`);
+      const invited = await request.execute(app).get(`/api/cities/c_nyc${suffix}`).set(authHeader());
+      const missing = await request.execute(app).get(`/api/cities/unknown${suffix}`).set(authHeader());
       expect(invited.status).to.equal(404);
       expect(missing.status).to.equal(404);
       expect(invited.body).to.deep.equal({ error: "City list not found" });
@@ -39,7 +42,7 @@ describe("City list routes", () => {
     ];
     votes.push(...extraVotes);
     try {
-      const response = await request.execute(app).get("/api/cities/c_paris/places");
+      const response = await request.execute(app).get("/api/cities/c_paris/places").set(authHeader());
       expect(response.status).to.equal(200);
       expect(response.body.map(({ savedPlaceId }) => savedPlaceId)).to.deep.equal(["sp_6", "sp_7", "sp_8"]);
       expect(response.body[1]).to.include({ id: "p_7", categoryId: "food", categoryLabel: "Food" });
@@ -50,11 +53,12 @@ describe("City list routes", () => {
   });
 
   it("filters saved places by category and returns an empty list for no matches", async () => {
-    const food = await request.execute(app).get("/api/cities/c_paris/places?category=food");
-    const empty = await request.execute(app).get("/api/cities/c_paris/places?category=nightlife");
+    const food = await request.execute(app).get("/api/cities/c_paris/places?category=food").set(authHeader());
+    const empty = await request.execute(app).get("/api/cities/c_paris/places?category=nightlife").set(authHeader());
     expect(food.status).to.equal(200);
     expect(food.body.map(({ savedPlaceId }) => savedPlaceId)).to.deep.equal(["sp_7"]);
     expect(empty.status).to.equal(200);
     expect(empty.body).to.deep.equal([]);
   });
+
 });

@@ -7,6 +7,8 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
+const requireAuth = require("./middleware/requireAuth");
+
 
 const { stripPasswordsMiddleware } = require("./utils/stripPasswords");
 const configRoutes = require("./routes/configRoutes");
@@ -26,6 +28,7 @@ app.use(cors());
 app.patch("/api/users/me", express.json({ limit: "7mb" }));
 app.use(express.json());
 app.use(stripPasswordsMiddleware);
+app.use("/api", requireAuth); 
 app.use("/api", authRoutes);
 // --- Static routes ---
 const publicFolder = path.join(__dirname, "public");
