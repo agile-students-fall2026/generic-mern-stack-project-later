@@ -1,7 +1,7 @@
 const path = require("node:path");
 const mongoose = require("mongoose");
 const { buildSeed } = require("./seedData");
-
+const User = require("../models/User");
 async function seedDatabase(connection) {
   if (connection.db.databaseName !== "later") {
     throw new Error("Only the later database can be seeded.");
@@ -30,6 +30,7 @@ async function main() {
     connection = mongoose.createConnection(uri, { serverSelectionTimeoutMS: 10000 });
     await connection.asPromise();
     await seedDatabase(connection);
+    await connection.model("User", User.schema).createIndexes();
     console.log("Seeded the later database with demo data.");
   } finally {
     if (connection) await connection.close();
