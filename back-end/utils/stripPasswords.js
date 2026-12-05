@@ -19,7 +19,7 @@ function stripPasswordsFromValue(value) {
     const cleaned = {};
 
     for (const key of Object.keys(value)) {
-      if (key === "password") {
+      if (key === "password"|| key === "passwordHash") {
         continue;
       }
       cleaned[key] = stripPasswordsFromValue(value[key]);
