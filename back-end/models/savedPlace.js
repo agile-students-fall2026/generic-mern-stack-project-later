@@ -24,10 +24,11 @@ const savedPlaceSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    // TikTok is the only source. Instagram saves are not stored.
     sourcePlatform: {
       type: String,
-      enum: ["TikTok", "Instagram"],
-      default: "Instagram",
+      enum: ["TikTok"],
+      default: "TikTok",
     },
     sourceUrl: { type: String, default: "" },
     thumbnailUrl: { type: String },

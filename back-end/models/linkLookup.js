@@ -27,9 +27,10 @@ const linkLookupSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    // TikTok is the only source. Instagram lookups are not stored.
     platform: {
       type: String,
-      enum: ["TikTok", "Instagram"],
+      enum: ["TikTok"],
     },
     status: {
       type: String,
