@@ -7,6 +7,10 @@
  * Recursively clean one value (array, object, or primitive).
  */
 function stripPasswordsFromValue(value) {
+  if (value && typeof value.toJSON === "function") {
+    value = value.toJSON();
+  }
+  
   if (Array.isArray(value)) {
     return value.map(stripPasswordsFromValue);
   }
