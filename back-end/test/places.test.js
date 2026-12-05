@@ -2,12 +2,13 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { places } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
 describe("Place routes", function () {
     describe("GET /api/places/:id", function () {
         it("returns the detail for a saved place", async function () {
             // p_6 Sacré-Cœur is saved on the Paris list as sp_6 by u_2.
-            const response = await request.execute(app).get("/api/places/p_6");
+            const response = await request.execute(app).get("/api/places/p_6").set(authHeader());
 
             expect(response.status).to.equal(200);
             expect(response.body).to.include({
@@ -27,7 +28,7 @@ describe("Place routes", function () {
 
         it("returns null saved fields for a place nobody has saved", async function () {
             // p_12 Mamiche exists but isn't on any list.
-            const response = await request.execute(app).get("/api/places/p_12");
+            const response = await request.execute(app).get("/api/places/p_12").set(authHeader());
 
             expect(response.status).to.equal(200);
             expect(response.body).to.include({
@@ -39,7 +40,7 @@ describe("Place routes", function () {
         });
 
         it("returns 404 for an unknown place", async function () {
-            const response = await request.execute(app).get("/api/places/p_missing");
+            const response = await request.execute(app).get("/api/places/p_missing").set(authHeader());
 
             expect(response.status).to.equal(404);
             expect(response.body).to.deep.equal({ error: "Place not found" });
@@ -57,7 +58,7 @@ describe("Place routes", function () {
         });
 
         function patchPlace(id, body) {
-            return request.execute(app).patch(`/api/places/${id}`).send(body);
+            return request.execute(app).patch(`/api/places/${id}`).set(authHeader()).send(body);
         }
 
         it("updates the place and returns the new detail", async function () {
@@ -76,7 +77,7 @@ describe("Place routes", function () {
                 neighborhood: "10th",
             });
 
-            const again = await request.execute(app).get("/api/places/p_7");
+            const again = await request.execute(app).get("/api/places/p_7").set(authHeader());
             expect(again.body.name).to.equal("Du Pain");
         });
 
