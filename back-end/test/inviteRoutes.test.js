@@ -1,105 +1,121 @@
 const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
-const {
-  currentUserId, listInvites, lists, savedPlaces, users,
-} = require("../data/demoData");
+const demoData = require("../data/demoData");
+const List = require("../models/list");
+const ListInvite = require("../models/listInvite");
 const { authHeader } = require("./helpers/authHeader");
+const { insertFixtures } = require("./support/fixtures");
 
-const inbox = () => request.execute(app).get("/api/invites").set(authHeader());
-const respond = (id, body) =>
-  request.execute(app).post(`/api/invites/${id}/respond`).set(authHeader()).send(body);
-
+// These run against the later-test database (see MONGODB_URI_TEST in back-end/.env).
 describe("Invitation routes", function () {
-  const sender = users.find((user) => user.id !== currentUserId);
-  const list = lists[0];
-  let invite;
-  let otherInvite;
-  let originalMembers;
-  let originalInvites;
+  this.timeout(30000);
 
-  beforeEach(function () {
-    originalMembers = [...list.memberIds];
-    originalInvites = [...listInvites];
-    list.memberIds.splice(0, list.memberIds.length, sender.id);
+  let docs;
+  let me; // the user the invite is sent to (u_1)
+  let sender; // u_3
+  let list; // l_1, the New York list
+  let invite; // li_1
 
-    invite = {
-      id: "test-invite-159", listId: list.id, fromUserId: sender.id,
-      toUserId: currentUserId, status: "pending",
-    };
-    otherInvite = {
-      ...invite, id: "test-other-159", toUserId: sender.id,
-    };
-    listInvites.splice(0, listInvites.length, invite, otherInvite);
-  });
+  // The seed gives every fixture a fresh ObjectId, so look each one up by its fixture id
+  const idOf = (collection, fixtureId) =>
+    docs[collection][demoData[collection].findIndex((row) => row.id === fixtureId)]._id;
 
-  afterEach(function () {
-    list.memberIds.splice(0, list.memberIds.length, ...originalMembers);
-    listInvites.splice(0, listInvites.length, ...originalInvites);
+  const inbox = (userId = me) =>
+    request.execute(app).get("/api/invites").set(authHeader(String(userId)));
+  const respond = (id, body, userId = me) =>
+    request.execute(app).post(`/api/invites/${id}/respond`).set(authHeader(String(userId))).send(body);
+  const members = async () => (await List.findById(list)).memberIds.map(String);
+
+  beforeEach(async function () {
+    docs = await insertFixtures();
+    me = idOf("users", "u_1");
+    sender = idOf("users", "u_3");
+    list = idOf("lists", "l_1");
+    invite = idOf("listInvites", "li_1");
   });
 
   it("returns only my pending invites, with the fields used by the inbox", async function () {
-    const { cities } = require("../data/demoData");
-    const city = cities.find((item) => item.id === list.cityId);
-    listInvites.push({ ...invite, id: "test-finished-159", status: "declined" });
+    // Invites that shouldn't show up: one I already declined, one sent to someone else
+    await ListInvite.create({ listId: list, fromUserId: sender, toUserId: me, status: "declined" });
+    await ListInvite.create({ listId: list, fromUserId: me, toUserId: sender });
+
+    const city = docs.cities[demoData.cities.findIndex((item) => item.id === "c_nyc")];
+    const senderRow = docs.users[demoData.users.findIndex((item) => item.id === "u_3")];
     const result = await inbox();
 
     expect(result.status).to.equal(200);
     expect(result.body).to.deep.equal([{
-      id: invite.id,
-      cityId: city.id,
+      id: String(invite),
+      cityId: String(city._id),
       cityName: city.name,
       sender: {
-        id: sender.id, name: sender.name,
-        username: sender.username, photoUrl: sender.photoUrl,
+        id: String(sender),
+        name: senderRow.name,
+        username: senderRow.username,
+        photoUrl: senderRow.photoUrl,
       },
-      placeCount: savedPlaces.filter((saved) => saved.listId === list.id).length,
-      memberCount: list.memberIds.length,
+      placeCount: demoData.savedPlaces.filter((saved) => saved.listId === "l_1").length,
+      memberCount: 4,
     }]);
   });
 
-  it("accepts an invite, adds membership, and removes it from the inbox", async function () {
-    const result = await respond(invite.id, { response: "accept" });
+  it("accepts an invite, adds me to the list, and removes it from the inbox", async function () {
+    const result = await respond(invite, { response: "accept" });
 
     expect(result.status).to.equal(200);
-    expect(result.body).to.deep.equal({ ok: true, cityId: list.cityId });
-    expect(invite.status).to.equal("accepted");
-    expect(list.memberIds).to.include(currentUserId);
+    expect(result.body).to.deep.equal({ ok: true, cityId: String((await List.findById(list)).cityId) });
+    expect((await ListInvite.findById(invite)).status).to.equal("accepted");
+    expect(await members()).to.include(String(me));
     expect((await inbox()).body).to.deep.equal([]);
   });
 
-  it("declines an invite and leaves membership unchanged", async function () {
-    const members = [...list.memberIds];
-    const result = await respond(invite.id, { response: "decline" });
+  it("declines an invite and leaves the members unchanged", async function () {
+    const before = await members();
+    const result = await respond(invite, { response: "decline" });
 
     expect(result.status).to.equal(200);
-    expect(result.body).to.deep.equal({ ok: true, cityId: list.cityId });
-    expect(invite.status).to.equal("declined");
-    expect(list.memberIds).to.deep.equal(members);
+    expect((await ListInvite.findById(invite)).status).to.equal("declined");
+    expect(await members()).to.deep.equal(before);
     expect((await inbox()).body).to.deep.equal([]);
   });
 
   it("keeps the invite pending after an invalid or missing response", async function () {
     for (const body of [{ response: "maybe" }, {}, { response: true }]) {
-      expect((await respond(invite.id, body)).status).to.equal(400);
+      const result = await respond(invite, body);
+      expect(result.status).to.equal(400);
+      expect(result.body.error).to.equal("Unknown response.");
     }
-    expect(invite.status).to.equal("pending");
-    expect(list.memberIds).not.to.include(currentUserId);
+    expect((await ListInvite.findById(invite)).status).to.equal("pending");
+    expect(await members()).not.to.include(String(me));
+  });
+
+  it("returns 400 for an id that isn't a real invite id", async function () {
+    const result = await respond("no-such-invite", { response: "accept" });
+    expect(result.status).to.equal(400);
   });
 
   it("returns 404 for an unknown invite or another user's invite", async function () {
-    for (const id of ["no-such-invite", otherInvite.id]) {
+    const someoneElse = await ListInvite.create({ listId: list, fromUserId: me, toUserId: sender });
+    for (const id of [String(docs.users[0]._id), String(someoneElse._id)]) {
       expect((await respond(id, { response: "accept" })).status).to.equal(404);
     }
-    expect(otherInvite.status).to.equal("pending");
-    expect(list.memberIds).not.to.include(currentUserId);
+    expect((await ListInvite.findById(someoneElse)).status).to.equal("pending");
+    expect(await members()).not.to.include(String(me));
   });
 
-  it("handles existing membership and repeated responses without adding duplicates", async function () {
-    list.memberIds.push(currentUserId);
-    expect((await respond(invite.id, { response: "accept" })).status).to.equal(200);
-    expect((await respond(invite.id, { response: "decline" })).status).to.equal(404);
-    expect(invite.status).to.equal("accepted");
-    expect(list.memberIds.filter((id) => id === currentUserId)).to.have.length(1);
+  it("doesn't add me twice, and a repeated response is a 404", async function () {
+    await List.updateOne({ _id: list }, { $addToSet: { memberIds: me } });
+
+    expect((await respond(invite, { response: "accept" })).status).to.equal(200);
+    expect((await respond(invite, { response: "decline" })).status).to.equal(404);
+    expect((await ListInvite.findById(invite)).status).to.equal("accepted");
+    expect((await members()).filter((id) => id === String(me))).to.have.length(1);
+  });
+
+  it("needs a login", async function () {
+    expect((await request.execute(app).get("/api/invites")).status).to.equal(401);
+    const result = await request.execute(app).post(`/api/invites/${invite}/respond`).send({ response: "accept" });
+    expect(result.status).to.equal(401);
   });
 });
