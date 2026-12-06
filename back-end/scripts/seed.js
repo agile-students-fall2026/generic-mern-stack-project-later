@@ -12,7 +12,7 @@ async function seedDatabase(connection) {
     throw new Error("Only the later database can be seeded.");
   }
   const documents = await buildSeed();
-  const models = new Map([City, List].map((model) => {
+  const models = new Map([City, List, Friendship, FriendRequest].map((model) => {
     const boundModel = connection.models[model.modelName] || connection.model(model.modelName, model.schema);
     return [model.collection.collectionName, boundModel];
   }));
