@@ -95,7 +95,7 @@ export default function SuggestedMatches() {
           </p>
           <ul className="mb-4 flex flex-wrap gap-2" aria-label="Words from the post">
             {keywords.map((word) => (
-              <li key={word} className="rounded-input bg-subtle px-2.5 py-1.5 text-sm">
+              <li key={word} className="rounded-pill bg-subtle px-3 py-1.5 text-sm">
                 &quot;{word}&quot;
               </li>
             ))}
@@ -149,7 +149,7 @@ export default function SuggestedMatches() {
       </Link>
 
       {selectedName && (
-        <div className="border-t border-border pt-4">
+        <div className="mt-4 rounded-card bg-subtle p-4">
           <p>
             Selected: <strong>{selectedName}</strong>
           </p>

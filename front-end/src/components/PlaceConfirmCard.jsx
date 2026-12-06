@@ -17,7 +17,7 @@ export default function PlaceConfirmCard({
   const TagRow = (
     <div className="flex flex-wrap gap-2">
       {categoryLabel && <CategoryTag categoryId={categoryId} label={categoryLabel} />}
-      {sourceTag && <span className="bg-subtle px-2 py-1 text-xs">{sourceTag}</span>}
+      {sourceTag && <span className="rounded-pill bg-subtle px-2.5 py-0.5 text-xs font-medium">{sourceTag}</span>}
     </div>
   )
 
@@ -26,8 +26,8 @@ export default function PlaceConfirmCard({
     return (
       <button
         type="button"
-        className={`flex w-full items-center gap-3 rounded-input bg-surface p-2 text-left ${
-          isSelected ? 'border-2 border-ink' : 'border border-border'
+        className={`flex w-full items-center gap-3 rounded-card bg-surface p-3 text-left shadow-card ${
+          isSelected ? 'border-2 border-brand' : 'border border-border'
         }`}
         onClick={onSelect}
         aria-pressed={isSelected}
@@ -43,15 +43,19 @@ export default function PlaceConfirmCard({
             {subtitle}
           </span>
         </span>
-        {bestMatch && <span className="text-xs font-bold">Best Match</span>}
+        {bestMatch && (
+          <span className="rounded-pill bg-peach px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
+            Best match
+          </span>
+        )}
       </button>
     )
   }
 
   // Big card on Place Found
   return (
-    <article className="mb-4 border border-ink">
-      <div className="block h-40 overflow-hidden bg-border">
+    <article className="mb-4 overflow-hidden rounded-card bg-surface shadow-card">
+      <div className="block h-48 overflow-hidden bg-border">
         <img className="size-full object-cover" src={thumbnailUrl} alt="" />
       </div>
       <div className="p-3">
