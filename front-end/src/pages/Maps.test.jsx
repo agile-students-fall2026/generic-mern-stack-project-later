@@ -8,10 +8,13 @@ import PlaceMap from '../components/PlaceMap'
 import * as data from '../data/mockDataLayer'
 import * as cityApi from '../api/cityLists'
 import * as configApi from '../api/config'
+import { setToken, clearToken } from '../api/token'
+
 
 // JSDOM does not fetch image resources: these tests exercise real Leaflet DOM
 // and event handling without downloading public map tiles.
 beforeEach(() => {
+  setToken('test-token')
   vi.spyOn(cityApi, 'getMyCityLists').mockImplementation(async () => data.getUserCityHeaders('u_1'))
   vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => data.getCityHeaders().find((city) => city.id === id))
   vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => data.getRankedCityPlaces(id))
@@ -34,6 +37,7 @@ function renderMap(path, element) {
 }
 
 afterEach(() => {
+  clearToken()
   cleanup()
   vi.restoreAllMocks()
 })
