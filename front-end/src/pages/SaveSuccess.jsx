@@ -1,4 +1,5 @@
-import { Link, useLocation, Navigate } from 'react-router'
+import { useLocation, Navigate, useNavigate } from 'react-router'
+import Button from '../components/Button'
 
 /**
  * Shown right after POST /api/saved-places succeeds.
@@ -6,27 +7,25 @@ import { Link, useLocation, Navigate } from 'react-router'
  */
 export default function SaveSuccess() {
   const location = useLocation()
+  const navigate = useNavigate()
   const { cityId, cityName, placeName } = location.state ?? {}
 
   if (!cityId || !placeName) {
     return <Navigate to="/create" replace />
   }
   return (
-    <section className="p-4 pb-20">
-      <h1 className="mb-4 text-[1.75rem]">Saved!</h1>
+    <section className="px-5 py-6 pb-20">
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Saved!</h1>
       <p className="mb-6 leading-normal">
         <strong>{placeName}</strong> was added to your {cityName} list. Your group can vote on it
         from the city page.
       </p>
-      <Link
-        className="btn-primary hover:btn-primary-hover mb-4 block w-full text-center"
-        to={`/city/${cityId}`}
-      >
+      <Button className="mb-4 w-full" onClick={() => navigate(`/city/${cityId}`)}>
         Open {cityName} list
-      </Link>
-      <Link className="block text-center text-muted underline" to="/create">
+      </Button>
+      <Button variant="link" className="w-full text-muted" onClick={() => navigate('/create')}>
         Add another place
-      </Link>
+      </Button>
     </section>
   )
 }

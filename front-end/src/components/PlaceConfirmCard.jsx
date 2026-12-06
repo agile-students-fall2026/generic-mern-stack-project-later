@@ -1,3 +1,4 @@
+import Badge from './Badge.jsx'
 import CategoryTag from './CategoryTag.jsx'
 /**
  * Place preview card used on Place Found and Did you mean rows.
@@ -17,7 +18,9 @@ export default function PlaceConfirmCard({
   const TagRow = (
     <div className="flex flex-wrap gap-2">
       {categoryLabel && <CategoryTag categoryId={categoryId} label={categoryLabel} />}
-      {sourceTag && <span className="bg-subtle px-2 py-1 text-xs">{sourceTag}</span>}
+      {sourceTag && (
+        <Badge className="bg-subtle px-2.5 py-0.5 font-medium">{sourceTag}</Badge>
+      )}
     </div>
   )
 
@@ -26,7 +29,7 @@ export default function PlaceConfirmCard({
     return (
       <button
         type="button"
-        className={`flex w-full items-center gap-3 rounded-input bg-surface p-2 text-left ${
+        className={`flex w-full items-center gap-3 rounded-input bg-surface px-4 py-2 text-left ${
           isSelected ? 'border-2 border-ink' : 'border border-border'
         }`}
         onClick={onSelect}
@@ -43,7 +46,9 @@ export default function PlaceConfirmCard({
             {subtitle}
           </span>
         </span>
-        {bestMatch && <span className="text-xs font-bold">Best Match</span>}
+        {bestMatch && (
+          <Badge className="shrink-0 bg-peach px-2.5 py-0.5 font-semibold">Best Match</Badge>
+        )}
       </button>
     )
   }
@@ -54,7 +59,7 @@ export default function PlaceConfirmCard({
       <div className="block h-40 overflow-hidden bg-border">
         <img className="size-full object-cover" src={thumbnailUrl} alt="" />
       </div>
-      <div className="p-3">
+      <div className="px-4 py-3">
         <h2 className="mb-1 text-lg font-bold">{name}</h2>
         <p className="mb-2 text-sm text-muted">{subtitle}</p>
         {TagRow}
