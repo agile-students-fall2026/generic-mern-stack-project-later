@@ -4,6 +4,8 @@ const { buildSeed } = require("./seedData");
 const User = require("../models/User");
 const City = require("../models/city");
 const List = require("../models/list");
+const Friendship = require("../models/friendship");
+const FriendRequest = require("../models/friendRequest");
 
 async function seedDatabase(connection) {
   if (connection.db.databaseName !== "later") {
