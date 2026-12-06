@@ -4,10 +4,11 @@ const app = require("../app");
 const {
   currentUserId, listInvites, lists, savedPlaces, users,
 } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
-const inbox = () => request.execute(app).get("/api/invites");
+const inbox = () => request.execute(app).get("/api/invites").set(authHeader());
 const respond = (id, body) =>
-  request.execute(app).post(`/api/invites/${id}/respond`).send(body);
+  request.execute(app).post(`/api/invites/${id}/respond`).set(authHeader()).send(body);
 
 describe("Invitation routes", function () {
   const sender = users.find((user) => user.id !== currentUserId);

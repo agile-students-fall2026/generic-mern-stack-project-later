@@ -3,7 +3,9 @@ const { request } = require("chai-http");
 const app = require("../app");
 const { cities, currentUserId, lists } = require("../data/demoData");
 
-const get = (path) => request.execute(app).get(path);
+const { authHeader } = require("./helpers/authHeader");
+
+const get = (path) => request.execute(app).get(path).set(authHeader());
 
 describe("Friend routes", () => {
     it("lists friends sorted by name with shared cities", async () => {

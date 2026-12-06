@@ -1,6 +1,6 @@
 // all requests to the back-end go through here
 // pages shouldn't call fetch directly, add a function in api/<area>.js instead
-
+import { getToken, clearToken } from './token.js'
 const FALLBACK_URL = 'http://localhost:3000'
 const BASE_URL = import.meta.env.VITE_API_URL || FALLBACK_URL
 
@@ -17,12 +17,27 @@ export class ApiError extends Error {
   }
 }
 
+// Pages where a 401 is expected, so we shouldn't bounce the user to /login
+const AUTH_PAGES = ['/login', '/signup', '/forgot-password', '/reset-password']
+
+function handleExpiredSession() {
+  clearToken()
+  if (!AUTH_PAGES.includes(window.location.pathname)) {
+    window.location.assign('/login')
+  }
+}
+
 async function request(path, { method = 'GET', body, signal } = {}) {
+    const headers = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
   let response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
-      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers: Object.keys(headers).length ? headers : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     })
@@ -37,7 +52,11 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   const data = await response.json().catch(() => null)
 
   // back-end sends errors as { error: "..." }
-  if (!response.ok) {
+    if (!response.ok) {
+    // A 401 from a login/signup attempt means "wrong password", not "session expired"
+    if (response.status === 401 && !path.startsWith('/api/auth/')) {
+      handleExpiredSession()
+    }
     throw new ApiError(data?.error || `Request failed (${response.status})`, response.status)
   }
   return data

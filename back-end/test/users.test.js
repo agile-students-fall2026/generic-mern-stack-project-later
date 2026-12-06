@@ -2,11 +2,11 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { users, currentUserId } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
 function changePassword(body) {
-  return request.execute(app).patch("/api/users/me/password").send(body);
+  return request.execute(app).patch("/api/users/me/password").set(authHeader()).send(body);
 }
-
 describe("PATCH /api/users/me/password", function () {
   const me = users.find((user) => user.id === currentUserId);
   const originalPassword = me.password;
