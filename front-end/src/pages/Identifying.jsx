@@ -31,7 +31,7 @@ export default function Identifying() {
   // Opened the URL directly, with no link to work from
   if (!lookup || !placeId) {
     return (
-      <section className="p-4 pb-20">
+      <section className="px-5 py-6 pb-20">
         <p>Start by pasting a link on the Create screen.</p>
         <Link to="/create">Go to Create</Link>
       </section>
@@ -39,7 +39,7 @@ export default function Identifying() {
   }
   if (cardRequest.loading) {
     return (
-      <section className="p-4 pb-20">
+      <section className="px-5 py-6 pb-20">
         <BackLink to="/create" className="mb-6" />
         <LoadingState message="Finding this place…" />
       </section>
@@ -47,7 +47,7 @@ export default function Identifying() {
   }
   if (cardRequest.error) {
     return (
-      <section className="p-4 pb-20">
+      <section className="px-5 py-6 pb-20">
         <BackLink to="/create" className="mb-6" />
         <ErrorState message={cardRequest.error.message} onRetry={cardRequest.retry} />
         {location.state?.manualSearch && (
@@ -97,7 +97,7 @@ export default function Identifying() {
     })
   }
   return (
-    <section className="p-4 pb-20">
+    <section className="px-5 py-6 pb-20">
       <BackLink to="/create" className="mb-6" />
       <p className="mb-1 text-sm text-muted">Found it</p>
       <h1 className="mb-4 text-2xl font-bold">Is this the place?</h1>
@@ -109,7 +109,7 @@ export default function Identifying() {
         categoryLabel={card.categoryLabel}
         sourceTag={card.sourceTag}
       />
-      <p className="mb-4 border border-ink p-3">{card.sharingMessage}</p>
+      <p className="mb-4 border border-ink px-4 py-3">{card.sharingMessage}</p>
       {card.duplicate && (
         <DuplicateWarning placeName={card.name} placeId={card.placeId} />
       )}
