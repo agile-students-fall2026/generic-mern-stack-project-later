@@ -2,11 +2,11 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { users, currentUserId } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
 function changePassword(body) {
-  return request.execute(app).patch("/api/users/me/password").send(body);
+  return request.execute(app).patch("/api/users/me/password").set(authHeader()).send(body);
 }
-
 describe("PATCH /api/users/me/password", function () {
   const me = users.find((user) => user.id === currentUserId);
   const originalPassword = me.password;
@@ -55,6 +55,14 @@ describe("PATCH /api/users/me/password", function () {
     const response = await changePassword({ newPassword: "newpass456" });
 
     expect(response.status).to.equal(400);
-    expect(response.body).to.deep.equal({ error: "Enter your current password." });
+    expect(response.body).to.deep.equal({
+      error: "Enter your current password.",
+      errors: [
+      {
+        field: "currentPassword",
+        message: "Enter your current password.",
+      },
+      ],
+    });
   });
 });

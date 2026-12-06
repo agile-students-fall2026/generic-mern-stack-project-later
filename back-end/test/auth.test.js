@@ -1,37 +1,80 @@
+require("dotenv").config({ quiet: true });
 const { expect } = require("chai");
 const { request } = require("chai-http");
+const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const app = require("../app");
+const User = require("../models/User");
 const { users } = require("../data/demoData");
+
+process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret";
+
+const testUri = process.env.MONGODB_URI_TEST;
+const dbDescribe = testUri ? describe : describe.skip;
 
 function post(path, body) {
   return request.execute(app).post(path).send(body);
 }
 
-describe("auth routes", function () {
-  const me = users.find((user) => user.id === "u_1");
-  const originalPassword = me.password;
-  const originalUserCount = users.length;
+dbDescribe("auth routes with the User model (later-test database)", function () {
+  this.timeout(20000);
+  let safeToWipe = false;
+  let originalExpiresIn;
 
-  // Undo anything the tests changed in memory so other test files aren't affected
-  afterEach(function () {
-    me.password = originalPassword;
-    users.length = originalUserCount;
+  before(async function () {
+    originalExpiresIn = process.env.JWT_EXPIRES_IN;
+    process.env.JWT_EXPIRES_IN = "1h";
+
+    await mongoose.connect(testUri, { serverSelectionTimeoutMS: 10000 });
+    if (mongoose.connection.db.databaseName !== "later-test") {
+      await mongoose.disconnect();
+      throw new Error("Refusing to run against any database except later-test.");
+    }
+    safeToWipe = true;
+    await User.init(); // builds the unique indexes
+  });
+
+  after(async function () {
+    if (originalExpiresIn === undefined) delete process.env.JWT_EXPIRES_IN;
+    else process.env.JWT_EXPIRES_IN = originalExpiresIn;
+
+    if (safeToWipe) await User.deleteMany({});
+    await mongoose.disconnect();
+  });
+
+  beforeEach(async function () {
+    await User.deleteMany({});
+    await User.create({
+      name: "Siyona Goel",
+      username: "siyona",
+      email: "siyona@example.com",
+      password: "password123",
+    });
   });
 
   describe("POST /api/auth/signup", function () {
-    it("creates a user and does not return the password", async function () {
+    it("creates a user, returns a token, and never returns the hash", async function () {
       const response = await post("/api/auth/signup", {
         username: "Test_Person",
-        email: "test.person@example.com",
+        email: "Test.Person@example.com",
         password: "testpass123",
       });
 
       expect(response.status).to.equal(201);
-      expect(response.body.username).to.equal("test_person");
-      expect(response.body.name).to.equal("test_person");
-      expect(response.body.email).to.equal("test.person@example.com");
-      expect(response.body).to.not.have.property("password");
-      expect(users).to.have.length(originalUserCount + 1);
+      const { token, user } = response.body;
+      expect(user.username).to.equal("test_person");
+      expect(user.name).to.equal("test_person");
+      expect(user.email).to.equal("test.person@example.com");
+      expect(user).to.not.have.property("password");
+      expect(user).to.not.have.property("passwordHash");
+
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      expect(payload.id).to.equal(user.id);
+
+      const stored = await User.findOne({ username: "test_person" }).select("+passwordHash");
+      expect(stored.passwordHash).to.not.equal("testpass123");
+      expect(await stored.checkPassword("testpass123")).to.equal(true);
+      expect(await User.countDocuments()).to.equal(2);
     });
 
     it("returns 400 when a field is missing", async function () {
@@ -42,7 +85,7 @@ describe("auth routes", function () {
       expect(noUsername.status).to.equal(400);
       expect(noEmail.status).to.equal(400);
       expect(noPassword.status).to.equal(400);
-      expect(users).to.have.length(originalUserCount);
+      expect(await User.countDocuments()).to.equal(1);
     });
 
     it("returns 400 when the username breaks the rules", async function () {
@@ -63,7 +106,18 @@ describe("auth routes", function () {
       expect(badChars.body.error).to.equal("Use only letters, numbers, and underscores.");
     });
 
-    it("returns 400 when the email is already used", async function () {
+    it("returns 400 when the email is invalid", async function () {
+      const response = await post("/api/auth/signup", {
+        username: "newbie",
+        email: "not-an-email",
+        password: "testpass123",
+      });
+
+      expect(response.status).to.equal(400);
+      expect(response.body.error).to.equal("Enter a valid email address.");
+    });
+
+    it("returns 400 when the email is already used, ignoring case", async function () {
       const response = await post("/api/auth/signup", {
         username: "copycat",
         email: "SIYONA@example.com",
@@ -72,7 +126,19 @@ describe("auth routes", function () {
 
       expect(response.status).to.equal(400);
       expect(response.body).to.deep.equal({ error: "That email is already in use." });
-      expect(users).to.have.length(originalUserCount);
+      expect(await User.countDocuments()).to.equal(1);
+    });
+
+    it("returns 409 when the username is taken, ignoring case", async function () {
+      const response = await post("/api/auth/signup", {
+        username: "Siyona",
+        email: "other@example.com",
+        password: "testpass123",
+      });
+
+      expect(response.status).to.equal(409);
+      expect(response.body).to.deep.equal({ error: "That username is taken." });
+      expect(await User.countDocuments()).to.equal(1);
     });
 
     it("returns 400 when the password breaks the rules", async function () {
@@ -85,43 +151,37 @@ describe("auth routes", function () {
       expect(response.status).to.equal(400);
       expect(response.body.error).to.equal("Use at least 8 characters.");
     });
-
-    it("returns 409 when the username is taken", async function () {
-      const response = await post("/api/auth/signup", {
-        username: "Siyona",
-        email: "other@example.com",
-        password: "testpass123",
-      });
-
-      expect(response.status).to.equal(409);
-      expect(response.body).to.deep.equal({ error: "That username is taken." });
-      expect(users).to.have.length(originalUserCount);
-    });
   });
 
   describe("POST /api/auth/login", function () {
-    it("returns the user when email and password match", async function () {
+    it("returns a token and the user when email and password match", async function () {
       const response = await post("/api/auth/login", {
         email: "siyona@example.com",
         password: "password123",
       });
 
       expect(response.status).to.equal(200);
-      expect(response.body.id).to.equal("u_1");
-      expect(response.body).to.not.have.property("password");
+      const { token, user } = response.body;
+      expect(user.username).to.equal("siyona");
+      expect(user).to.not.have.property("password");
+      expect(user).to.not.have.property("passwordHash");
+
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      expect(payload.id).to.equal(user.id);
+      expect(payload.exp - payload.iat).to.equal(3600); // JWT_EXPIRES_IN=1h in this test
     });
 
-    it("also accepts a username in the same box", async function () {
+    it("also accepts a username in the same box, ignoring case", async function () {
       const response = await post("/api/auth/login", {
         email: "Siyona",
         password: "password123",
       });
 
       expect(response.status).to.equal(200);
-      expect(response.body.id).to.equal("u_1");
+      expect(response.body.user.username).to.equal("siyona");
     });
 
-    it("returns 401 when the password is wrong", async function () {
+    it("returns 401 and no token when the password is wrong", async function () {
       const response = await post("/api/auth/login", {
         email: "siyona@example.com",
         password: "wrong-password",
@@ -144,8 +204,53 @@ describe("auth routes", function () {
       const response = await post("/api/auth/login", { email: "siyona@example.com" });
 
       expect(response.status).to.equal(400);
-      expect(response.body).to.deep.equal({ error: "Enter your password." });
+      expect(response.body).to.deep.equal({
+        error: "Enter your password.",
+        errors: [{ field: "password", message: "Enter your password." }],
+      });
     });
+  });
+
+  describe("GET /api/users/username-available", function () {
+    function check(username) {
+      return request.execute(app).get("/api/users/username-available").query({ username });
+    }
+
+    it("says a free username is available", async function () {
+      const response = await check("brand_new_name");
+
+      expect(response.status).to.equal(200);
+      expect(response.body).to.deep.equal({ available: true });
+    });
+
+    it("says a taken username is not available (ignoring case)", async function () {
+      const response = await check("SIYONA");
+
+      expect(response.status).to.equal(200);
+      expect(response.body).to.deep.equal({ available: false });
+    });
+
+    it("returns 400 when the username is missing or invalid", async function () {
+      const missing = await request.execute(app).get("/api/users/username-available");
+      const invalid = await check("no spaces!");
+
+      expect(missing.status).to.equal(400);
+      expect(invalid.status).to.equal(400);
+      expect(invalid.body).to.deep.equal({
+        error: "Use only letters, numbers, and underscores.",
+        errors: [{ field: "username", message: "Use only letters, numbers, and underscores." }],
+      });
+    });
+  });
+});
+
+// These routes don't touch the database yet, so they always run.
+describe("other auth routes (no database)", function () {
+  const me = users.find((user) => user.id === "u_1");
+  const originalPassword = me.password;
+
+  afterEach(function () {
+    me.password = originalPassword;
   });
 
   describe("POST /api/auth/logout", function () {
@@ -173,7 +278,10 @@ describe("auth routes", function () {
 
       expect(missing.status).to.equal(400);
       expect(invalid.status).to.equal(400);
-      expect(invalid.body).to.deep.equal({ error: "Enter a valid email address." });
+      expect(invalid.body).to.deep.equal({
+        error: "Enter a valid email address.",
+        errors: [{ field: "email", message: "Enter a valid email address." }],
+      });
     });
   });
 
@@ -205,7 +313,10 @@ describe("auth routes", function () {
       const response = await post("/api/auth/reset-password", {});
 
       expect(response.status).to.equal(400);
-      expect(response.body).to.deep.equal({ error: "Enter a new password." });
+      expect(response.body).to.deep.equal({
+        error: "Enter a new password.",
+        errors: [{ field: "newPassword", message: "Enter a new password." }],
+      });
     });
 
     it("returns 400 when it's the same as the old password", async function () {
@@ -213,35 +324,6 @@ describe("auth routes", function () {
 
       expect(response.status).to.equal(400);
       expect(me.password).to.equal(originalPassword);
-    });
-  });
-
-  describe("GET /api/users/username-available", function () {
-    function check(username) {
-      return request.execute(app).get("/api/users/username-available").query({ username });
-    }
-
-    it("says a free username is available", async function () {
-      const response = await check("brand_new_name");
-
-      expect(response.status).to.equal(200);
-      expect(response.body).to.deep.equal({ available: true });
-    });
-
-    it("says a taken username is not available (ignoring case)", async function () {
-      const response = await check("SIYONA");
-
-      expect(response.status).to.equal(200);
-      expect(response.body).to.deep.equal({ available: false });
-    });
-
-    it("returns 400 when the username is missing or invalid", async function () {
-      const missing = await request.execute(app).get("/api/users/username-available");
-      const invalid = await check("no spaces!");
-
-      expect(missing.status).to.equal(400);
-      expect(invalid.status).to.equal(400);
-      expect(invalid.body).to.deep.equal({ error: "Use only letters, numbers, and underscores." });
     });
   });
 });

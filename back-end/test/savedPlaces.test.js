@@ -2,11 +2,11 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { lists, savedPlaces } = require("../data/demoData");
+const { authHeader } = require("./helpers/authHeader");
 
 function savePlace(body) {
-  return request.execute(app).post("/api/saved-places").send(body);
+  return request.execute(app).post("/api/saved-places").set(authHeader()).send(body);
 }
-
 describe("POST /api/saved-places", function () {
   it("saves a new place onto the list the user already has", async function () {
     // p_10 Septime is in Paris. u_1 already has Paris list l_2.

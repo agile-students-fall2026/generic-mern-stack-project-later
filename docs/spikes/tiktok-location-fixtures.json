@@ -1,0 +1,222 @@
+[
+  {
+    "url": "https://www.tiktok.com/@britt_lam/video/7590072056360832311",
+    "finalUrl": "https://www.tiktok.com/@britt_lam/video/7590072056360832311",
+    "status": "ok",
+    "tagKind": "area",
+    "poi": {
+      "name": "New York",
+      "address": "United States",
+      "city": "",
+      "type": "Place and Address"
+    },
+    "caption": "another year of eating :) #nycrestaurants #nycfood #bestnycrestaurants #bestnycfood #nycthingstodo ",
+    "signals": {
+      "tagKind": "area",
+      "hasCaption": true,
+      "hasPin": false,
+      "mentionCount": 0,
+      "hasStreetAddress": false,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": false
+    },
+    "expected": null,
+    "note": "Year-in-review video, not one place. City-only tag."
+  },
+  {
+    "url": "https://www.tiktok.com/@pictureperfectluis/video/7509600832866897183",
+    "finalUrl": "https://www.tiktok.com/@pictureperfectluis/video/7509600832866897183",
+    "status": "ok",
+    "tagKind": "none",
+    "poi": null,
+    "caption": "This restaurant is offering one of the best steak frites deals in NYC – Lori Jayne 📍  @LoriJayneBK : INSIDE ALPHAVILLE, 140 Wilson Ave, Brooklyn, NY 11237 Price: $20 #nycfood #nycfoodie #brooklynnyc #bushwick #newyorkcityeats #nyc ",
+    "signals": {
+      "tagKind": "none",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 1,
+      "hasStreetAddress": true,
+      "hashtagCount": 6,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Lori Jayne",
+    "note": "No tag. Name + full street address in caption. Inside another venue (Alphaville). Brooklyn: check locality."
+  },
+  {
+    "url": "https://www.tiktok.com/@pickle.chlo/video/7557932332817190199",
+    "finalUrl": "https://www.tiktok.com/@pickle.chlo/video/7557932332817190199",
+    "status": "ok",
+    "tagKind": "none",
+    "poi": null,
+    "caption": "🐔 have you tried this CRISP korean fried chicken that only costs $12 a platter (6 large pieces)?  not only the fried chicken was super good, they also offer all kinds of korean dishes and snacks 🇰🇷  📍 @kbapandwings  🗺️ Midtown, NYC #nycfood #nyceats #nycfoodie #koreanfriedchicken #koreanfood   ",
+    "signals": {
+      "tagKind": "none",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 1,
+      "hasStreetAddress": false,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "K-Bap & Wings",
+    "note": "No tag. Place only as @handle (not display name) + neighborhood. CHECK exact Google Maps name."
+  },
+  {
+    "url": "https://www.tiktok.com/@nomadjeffy/video/7647155425435045133",
+    "finalUrl": "https://www.tiktok.com/@nomadjeffy/video/7647155425435045133",
+    "status": "ok",
+    "tagKind": "none",
+    "poi": null,
+    "caption": "Here are my top 10 food spots you have to try on your next trip to New York City🗽 From iconic NYC classics to local favorites, these are the spots I’d recommend to any friend visiting the city for the first time. 10. gothamburgersocialclub 9. anitagelatousa 8. wahfungno1 7. apollobagels 6. cultureespresso 5. lindustriebk 4. eileenscheesecake 3. lostacos1 2. thehalalguys 1. katzsdeli Which one are you trying first? 👀 Follow nomadjeffy for more NYC food and travel tips! #thingstodoinnyc #nycfoodie #nyceats #nyctravel #nycrestaurant",
+    "signals": {
+      "tagKind": "none",
+      "hasCaption": true,
+      "hasPin": false,
+      "mentionCount": 0,
+      "hasStreetAddress": false,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": true
+    },
+    "expected": null,
+    "note": "Top-10 list, no tag. Multiple places as handles without @. maybeMultiplePlaces fixed by hand (heuristic missed numbered list)."
+  },
+  {
+    "url": "https://www.tiktok.com/@caleighhorrigan/video/7697460523549445389",
+    "finalUrl": "https://www.tiktok.com/@caleighhorrigan/video/7697460523549445389",
+    "status": "ok",
+    "tagKind": "venue",
+    "poi": {
+      "name": "Bar Lola",
+      "address": "346 W 46th St, New York, NY 10036, USA",
+      "city": "New York",
+      "type": "Food and Drink"
+    },
+    "caption": "📍@barlolanyc is the place to be🍸 #nycrestaurants #nycdinner #nycthingstodo #girldinner #nyccontentcreator ",
+    "signals": {
+      "tagKind": "venue",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 1,
+      "hasStreetAddress": false,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Bar Lola",
+    "note": "Clean case: correct venue tag with full address."
+  },
+  {
+    "url": "https://www.tiktok.com/@johnnyeatsnyc/video/7706302420829130014",
+    "finalUrl": "https://www.tiktok.com/@johnnyeatsnyc/video/7706302420829130014",
+    "status": "ok",
+    "tagKind": "area",
+    "poi": {
+      "name": "Chinatown",
+      "address": "New York, United States",
+      "city": "",
+      "type": "Place and Address"
+    },
+    "caption": "$7 Korean fried chicken rice bowl 📍 139 Hester st #nyceats #cheapeatsnyc ",
+    "signals": {
+      "tagKind": "area",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 0,
+      "hasStreetAddress": true,
+      "hashtagCount": 2,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Lululala",
+    "note": "Street address only, no venue name. Neighborhood tag (Chinatown) could be used as location bias. Same place as @anayaaalife."
+  },
+  {
+    "url": "https://www.tiktok.com/@anayaaalife/video/7705595438031736077",
+    "finalUrl": "https://www.tiktok.com/@anayaaalife/video/7705595438031736077",
+    "status": "ok",
+    "tagKind": "none",
+    "poi": null,
+    "caption": "$10 korean fried rice in nyc yes pleaseee🙂‍↕️ 📍lululala 139 hester st in the video is the large fried chicken bowl over rice for $10- the small is $7:) I post all of my food deals on the “nahla” app and it’s such an affordable way to dine in nyc!🐝❤️ @nahlalocaldeals  #nyc #nycfood #newyorkcity #nycfoodie #nycrecommendations ",
+    "signals": {
+      "tagKind": "none",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 1,
+      "hasStreetAddress": true,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Lululala",
+    "note": "No tag. Lowercase name + street after pin. The @mention is a deals app, not the venue (distractor)."
+  },
+  {
+    "url": "https://www.tiktok.com/@marisselaaa__/video/7524917929318599991",
+    "finalUrl": "https://www.tiktok.com/@marisselaaa__/video/7524917929318599991",
+    "status": "ok",
+    "tagKind": "venue",
+    "poi": {
+      "name": "Pasta de Pasta",
+      "address": "221 Nguyễn Thiện Thuật, Lộc Thọ, Nha Trang, Khánh Hòa 650000, Vietnam",
+      "city": "Nha Trang",
+      "type": "Food and Drink"
+    },
+    "caption": "📍Pasta de pasta was SO good for grab and go cheap pasta we all really enjoyed what we got!!! You have to try ! #pastadepasta #nycpasta #newworkpasta #grabandgopastanyc ",
+    "signals": {
+      "tagKind": "venue",
+      "hasCaption": true,
+      "hasPin": true,
+      "mentionCount": 0,
+      "hasStreetAddress": false,
+      "hashtagCount": 4,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Pasta de Pasta",
+    "note": "WRONG TAG: venue tag points to Nha Trang, Vietnam but video is NYC (#nycpasta). Tag-mode name match will count as a false hit; check the city by hand."
+  },
+  {
+    "url": "https://www.tiktok.com/@c.ndyc/video/7533449975771057439",
+    "finalUrl": "https://www.tiktok.com/@c.ndyc/video/7533449975771057439",
+    "status": "ok",
+    "tagKind": "area",
+    "poi": {
+      "name": "New York",
+      "address": "United States",
+      "city": "",
+      "type": "Place and Address"
+    },
+    "caption": "one of the best Japanese hidden gems in brooklyn, nyc ⋆⭒𓆟⋆｡˚𖦹 𓆜✩⋆ every single dish was outstanding, will def be back🤩  ty for the invite!! @Ozakaya 🤍 #nyc #nyceats #nycfood #nycfoodie #nycrestaurants #nycrecs #nychiddengems ##nycomakase##nycsushi ##sonnyangel##labubu  ##hiddengems#ozakaya  ",
+    "signals": {
+      "tagKind": "area",
+      "hasCaption": true,
+      "hasPin": false,
+      "mentionCount": 1,
+      "hasStreetAddress": false,
+      "hashtagCount": 13,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Ozakaya",
+    "note": "City-only tag. Venue only as @mention, no pin. Brooklyn: check locality."
+  },
+  {
+    "url": "https://www.tiktok.com/@savedyouaplace/video/7586012211122818359",
+    "finalUrl": "https://www.tiktok.com/@savedyouaplace/video/7586012211122818359",
+    "status": "ok",
+    "tagKind": "area",
+    "poi": {
+      "name": "West Village",
+      "address": "New York, United States",
+      "city": "",
+      "type": "Place and Address"
+    },
+    "caption": "🍝 Little Ruby’s — West Village, New York City This is the perfect affordable dinner restaurant in New York City. They have delicious food, I loved the steak frites and chicken schnitzel. It’s such a cute NYC date night spot.  #newyorkcity #restaurant #datenight #nycfood #dinner ",
+    "signals": {
+      "tagKind": "area",
+      "hasCaption": true,
+      "hasPin": false,
+      "mentionCount": 0,
+      "hasStreetAddress": false,
+      "hashtagCount": 5,
+      "maybeMultiplePlaces": false
+    },
+    "expected": "Little Ruby's",
+    "note": "Neighborhood tag. Name in caption text only (no pin, no @). Little Ruby's has several NYC locations: branch check."
+  }
+]

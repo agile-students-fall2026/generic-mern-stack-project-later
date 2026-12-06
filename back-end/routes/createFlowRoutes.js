@@ -15,6 +15,7 @@ const {
   lookupLinkForApi,
   searchPlacesInCity,
 } = require("../logic/createFlow");
+const { CitySearchError, PlacesError, searchCityWithPlaces } = require("../logic/citySearch");
 
 const router = express.Router();
 
@@ -82,14 +83,13 @@ router.get("/places/:id/card", (req, res) => {
 });
 
 /**
- * Live search on Suggested Matches.
+ * Manual search and the Suggested Matches search box.
  * :id is the city id, for example c_paris. ?q= is the text in the box.
  *
- * A city id that is not in the demo data is HTTP 404.
- * A real city with no matching text is HTTP 200 and [].
- * A missing q is the same as an empty search box: [].
+ * Unknown city: 404. Blank q: 200 and [].
+ * A Places failure stays a short message. The API key is not included.
  */
-router.get("/cities/:id/search", (req, res) => {
+router.get("/cities/:id/search", async (req, res) => {
   const city = getCityById(req.params.id);
   if (!city) {
     return res.status(404).json({ error: "City not found" });
@@ -100,7 +100,19 @@ router.get("/cities/:id/search", (req, res) => {
     return res.status(400).json({ error: "Search text has to be one string." });
   }
 
-  res.json(searchPlacesInCity(city.id, query || ""));
+  try {
+    const rows = await searchCityWithPlaces(city, query || "");
+    res.json(rows);
+  } catch (err) {
+    if (err instanceof CitySearchError) {
+      return res.status(400).json({ error: err.message });
+    }
+    if (err instanceof PlacesError || (err && err.name === "PlacesError")) {
+      const status = err.reason === "missing_key" ? 503 : err.reason === "timeout" ? 504 : 502;
+      return res.status(status).json({ error: err.message });
+    }
+    return res.status(500).json({ error: "The place search failed." });
+  }
 });
 
 module.exports = router;
