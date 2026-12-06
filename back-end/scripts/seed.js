@@ -4,6 +4,8 @@ const { buildSeed } = require("./seedData");
 const User = require("../models/User");
 const City = require("../models/city");
 const List = require("../models/list");
+const Friendship = require("../models/friendship");
+const FriendRequest = require("../models/friendRequest");
 const ListInvite = require("../models/listInvite");
 
 async function seedDatabase(connection) {
@@ -11,7 +13,7 @@ async function seedDatabase(connection) {
     throw new Error("Only the later database can be seeded.");
   }
   const documents = await buildSeed();
-  const models = new Map([City, List, ListInvite].map((model) => {
+  const models = new Map([City, List, ListInvite, Friendship, FriendRequest].map((model) => {
     const boundModel = connection.models[model.modelName] || connection.model(model.modelName, model.schema);
     return [model.collection.collectionName, boundModel];
   }));
