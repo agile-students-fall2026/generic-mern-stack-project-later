@@ -5,7 +5,18 @@ const demoData = require("../data/demoData");
 const List = require("../models/list");
 const ListInvite = require("../models/listInvite");
 const { authHeader } = require("./helpers/authHeader");
+const { testDb } = require("./support/databaseHooks");
 const { insertFixtures } = require("./support/fixtures");
+
+// Every collection the fixtures fill. The test database only empties itself between
+// test files, so this file clears them around each test.
+const FIXTURE_COLLECTIONS = [
+  "users", "friendships", "friendRequests", "cities", "places", "lists",
+  "listInvites", "savedPlaces", "votes", "visits", "linkLookups",
+];
+async function clearFixtures() {
+  for (const name of FIXTURE_COLLECTIONS) await testDb().collection(name).deleteMany({});
+}
 
 // These run against the later-test database (see MONGODB_URI_TEST in back-end/.env).
 describe("Invitation routes", function () {
@@ -28,12 +39,15 @@ describe("Invitation routes", function () {
   const members = async () => (await List.findById(list)).memberIds.map(String);
 
   beforeEach(async function () {
+    await clearFixtures();
     docs = await insertFixtures();
     me = idOf("users", "u_1");
     sender = idOf("users", "u_3");
     list = idOf("lists", "l_1");
     invite = idOf("listInvites", "li_1");
   });
+
+  afterEach(clearFixtures);
 
   it("returns only my pending invites, with the fields used by the inbox", async function () {
     // Invites that shouldn't show up: one I already declined, one sent to someone else
