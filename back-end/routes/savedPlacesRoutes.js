@@ -12,7 +12,7 @@ const { prepareLookup, savePlaceToList } = require("../logic/savedPlaces");
 
 const router = express.Router();
 
-router.post("/saved-places", (req, res) => {
+router.post("/saved-places", async (req, res) => {
   const rawPlaceId = req.body && req.body.placeId;
   const placeId = typeof rawPlaceId === "string" ? rawPlaceId.trim() : "";
 
@@ -25,28 +25,34 @@ router.post("/saved-places", (req, res) => {
     return res.status(400).json({ error: prepared.error });
   }
 
-  const result = savePlaceToList({
-    placeId,
-    lookup: prepared.lookup,
-  });
-
-  if (!result.ok && result.reason === "missing_place") {
-    return res.status(404).json({ error: "Place not found" });
-  }
-
-  // The function says reason "duplicate". HTTP 409 means "already taken".
-  // duplicate: true is the flag the page can check. The saved list is unchanged.
-  if (!result.ok && result.reason === "duplicate") {
-    return res.status(409).json({
-      ...result,
-      duplicate: true,
-      error: "This place is already on your list.",
+  try {
+    const result = await savePlaceToList({
+      placeId,
+      lookup: prepared.lookup,
+      userId: req.user.id,
     });
-  }
 
-  // 200 and the same object savePlaceToList() returns.
-  // listId is an existing list, or the list this request just created.
-  res.json(result);
+    if (!result.ok && result.reason === "missing_place") {
+      return res.status(404).json({ error: "Place not found" });
+    }
+    if (!result.ok && result.reason === "missing_city") {
+      return res.status(400).json({ error: result.error });
+    }
+    if (!result.ok && result.reason === "invalid_user") {
+      return res.status(401).json({ error: result.error });
+    }
+    if (!result.ok && result.reason === "duplicate") {
+      return res.status(409).json({
+        ...result,
+        duplicate: true,
+        error: "This place is already on your list.",
+      });
+    }
+
+    res.json(result);
+  } catch {
+    res.status(500).json({ error: "Could not save this place." });
+  }
 });
 
 /** Tally + my vote: { savedPlaceId, canVote, myVote, counts } */
