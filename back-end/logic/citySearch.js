@@ -1,137 +1,92 @@
 /**
- * Manual search. GET /api/cities/:id/search calls Text Search with a
- * location bias around the city the user picked, instead of filtering
- * the demo place list.
+ * Manual search (#287). Text Search around a city. Every result is stored as a
+ * Place, so the confirm card and save can load it by its MongoDB id.
  *
- * The page still reads placeId, name, subtitle, categoryId, categoryLabel,
- * neighborhood, photoUrl, and bestMatch. Those fields stay.
+ * A city with a center biases the search around it. A city nobody has saved
+ * yet has no center, so its name goes into the query: "Casa Orellana, Madrid".
  */
 
-const { places, categories } = require("../data/demoData");
-const { searchText, PlacesError } = require("./googlePlaces");
-const { CITY_RADIUS_M } = require("./linkLookup");
+const mongoose = require("mongoose");
+const City = require("../models/city");
+const Place = require("../models/place");
+const { searchText } = require("./googlePlaces");
+const { buildPlaceFields, CITY_RADIUS_M } = require("./linkLookup");
+const { resolveCityId } = require("./cities");
+const { placeRow } = require("./placeRows");
 
-class CitySearchError extends Error {
-  constructor(message, reason) {
-    super(message);
-    this.name = "CitySearchError";
-    this.reason = reason;
-  }
-}
-
-// Same primaryType mapping as linkLookup.js, so a restaurant still badges as Food.
-function categoryFromPrimaryType(primaryType) {
-  const type = String(primaryType || "");
-  if (/restaurant|cafe|bakery|bar|meal_|food|diner/i.test(type)) return "food";
-  if (/store|shopping|mall/i.test(type)) return "shopping";
-  if (/museum|art_gallery|art_/i.test(type)) return "artsculture";
-  if (/night_club/i.test(type)) return "nightlife";
-  if (/park|tourist_attraction/i.test(type)) return "viewpoint";
-  if (/gym|spa|stadium|amusement/i.test(type)) return "activities";
-  return "other";
-}
-
-function categoryLabel(categoryId) {
-  const category = categories.find((item) => item.id === categoryId);
-  return category ? category.label : "Other";
-}
-
-function componentText(components, type) {
-  const match = (components || []).find((row) => Array.isArray(row.types) && row.types.includes(type));
-  if (!match) return "";
-  return match.longText || match.shortText || "";
-}
-
-function neighborhoodFrom(components) {
-  return componentText(components, "neighborhood")
-    || componentText(components, "sublocality_level_1")
-    || componentText(components, "sublocality");
-}
-
-// Bias is a preference, not a hard wall. Text Search has no city-name bias.
-function biasForCity(city) {
-  const center = city && city.coordinates;
-  const lat = center && center.lat;
-  const lng = center && center.lng;
-  if (typeof lat !== "number" || typeof lng !== "number") {
-    throw new CitySearchError("That city has no map center to search around.", "no_center");
-  }
+function biasFor(city) {
+  const center = city.coordinates;
+  if (!center) return undefined;
   return {
     circle: {
-      center: { latitude: lat, longitude: lng },
+      center: { latitude: center.lat, longitude: center.lng },
       radius: CITY_RADIUS_M,
     },
   };
 }
 
-/**
- * The confirm screen loads a place by id from this same array.
- * Remember the Google id, name, category, neighborhood, and pin.
- * Do not copy the formatted address.
- */
-function rememberPlace(catalog, city, googlePlace, fields) {
-  const existing = catalog.find((item) => item.id === googlePlace.id);
-  if (existing) return existing.id;
+// The Google id is the key, same as a pasted link. A second search reuses the Place.
+async function storePlace(googlePlace) {
+  const existing = await Place.findOne({ googlePlaceId: googlePlace.id }).lean();
+  if (existing) return existing;
 
-  catalog.push({
-    id: googlePlace.id,
-    cityId: city.id,
-    name: fields.name,
-    categoryId: fields.categoryId,
-    neighborhood: fields.neighborhood,
-    coordinates: fields.coordinates,
-    photoUrl: "",
-  });
-  return googlePlace.id;
+  const cityId = await resolveCityId(null, googlePlace);
+  if (!cityId) return null;
+  try {
+    return (await Place.create(buildPlaceFields(googlePlace, cityId))).toObject();
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    return Place.findOne({ googlePlaceId: googlePlace.id }).lean();
+  }
 }
 
-function toRow(catalog, city, googlePlace) {
-  if (!googlePlace || !googlePlace.id || !googlePlace.displayName) return null;
-
-  const categoryId = categoryFromPrimaryType(googlePlace.primaryType);
-  const label = categoryLabel(categoryId);
-  const neighborhood = neighborhoodFrom(googlePlace.addressComponents);
-  const coordinates = googlePlace.location
-    ? { lat: googlePlace.location.latitude, lng: googlePlace.location.longitude }
-    : undefined;
-
-  const placeId = rememberPlace(catalog, city, googlePlace, {
-    name: googlePlace.displayName,
-    categoryId,
-    neighborhood,
-    coordinates,
-  });
-
-  return {
-    placeId,
-    name: googlePlace.displayName,
-    subtitle: neighborhood ? `${label} - ${neighborhood}` : label,
-    categoryId,
-    categoryLabel: label,
-    neighborhood,
-    photoUrl: "",
-    // Manual search does not pick a best row. The user chooses.
-    bestMatch: false,
-  };
-}
-
-/**
- * Blank text is an empty box, not a search. Otherwise one Text Search call,
- * biased to the city center. Pass searchText and places in tests.
- */
-async function searchCityWithPlaces(city, query, deps = {}) {
+/** city is a City document, or { name } for a city that is not stored yet. Blank text is []. */
+async function searchCity(city, query) {
   const text = String(query || "").trim();
   if (!text) return [];
 
-  const search = deps.searchText || searchText;
-  const catalog = deps.places || places;
-  const { places: found } = await search(text, { locationBias: biasForCity(city) });
+  const bias = biasFor(city);
+  const { places } = bias
+    ? await searchText(text, { locationBias: bias })
+    : await searchText(`${text}, ${city.name}`);
 
-  return (found || []).map((place) => toRow(catalog, city, place)).filter(Boolean);
+  const rows = [];
+  for (const googlePlace of places) {
+    if (!googlePlace.id || !googlePlace.displayName) continue;
+    const place = await storePlace(googlePlace);
+    if (place) rows.push(placeRow(place));
+  }
+  return rows;
+}
+
+// Case-insensitive whole-string match. Typed text is escaped, so "St. Louis" is literal.
+function exactly(value) {
+  return new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+}
+
+/** "Madrid" or "Madrid, Spain". A stored City is used when one matches, so its center applies. */
+async function cityFromText(value) {
+  const [name, country] = value.split(",").map((part) => part.trim());
+  const filter = { name: exactly(name) };
+  if (country) filter.country = exactly(country);
+  const city = await City.findOne(filter).lean();
+  return city || { name: value.trim() };
+}
+
+async function findCityById(cityId) {
+  if (!mongoose.isObjectIdOrHexString(cityId)) return null;
+  return City.findById(cityId).lean();
+}
+
+/** Every stored city, for the suggestions under the City box. */
+async function listCities() {
+  const cities = await City.find({}, "name country").sort({ name: 1 }).lean();
+  return cities.map(({ _id, name, country }) => ({ id: String(_id), name, country }));
 }
 
 module.exports = {
-  CitySearchError,
-  PlacesError,
-  searchCityWithPlaces,
+  cityFromText,
+  findCityById,
+  listCities,
+  searchCity,
 };
