@@ -68,4 +68,4 @@ async function searchNonFriends(userId, query = "") {
         .sort(byName);
 }
 
-module.exports = { getFriendsWithSharedCities, searchNonFriends };
+module.exports = { getFriendIds, getFriendsWithSharedCities, searchNonFriends };

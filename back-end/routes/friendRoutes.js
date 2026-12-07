@@ -1,7 +1,6 @@
 const express = require("express");
 const { body, param } = require("express-validator");
 const validateRequest = require("../middleware/validateRequest");
-const { currentUserId } = require("../data/demoData");
 const { filterFriendsByUsername, getMostSavedByFriends, getFriendProfile } = require("../logic/friends");
 const { getFriendsWithSharedCities } = require("../logic/friendQueries");
 const {
@@ -25,8 +24,8 @@ router.get("/friends", async (req, res) => {
 });
 
 // Literal paths must come before /friends/:id
-router.get("/friends/most-saved", (req, res) => {
-    res.json(getMostSavedByFriends(currentUserId));
+router.get("/friends/most-saved", async (req, res) => {
+    res.json(await getMostSavedByFriends(req.user.id));
 });
 
 router.get("/friends/requests", async (req, res) => {
@@ -48,8 +47,8 @@ router.post(
     async (req, res) => sendResult(res, await respondToRequest(req.user.id, req.params.id, req.body.response)),
 );
 
-router.get("/friends/:id", (req, res) => {
-    const profile = getFriendProfile(currentUserId, req.params.id);
+router.get("/friends/:id", async (req, res) => {
+    const profile = await getFriendProfile(req.user.id, req.params.id);
     if (!profile) return res.status(404).json({ error: "Friend not found" });
     res.json(profile);
 });
