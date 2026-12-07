@@ -1,66 +1,79 @@
 /**
- * Place detail + edit. Back-end copies of getPlaceDetail() and
- * updatePlaceDetails() in front-end/src/data/mockDataLayer.js.
- * Edits change data/demoData.js in memory only.
+ * Place detail + edit, read from and saved to MongoDB.
+ * The categories (ids and labels) still come from data/demoData.js, like GET /api/config.
  */
 
-const { categories, cities, places, savedPlaces, users } = require("../data/demoData");
+const mongoose = require("mongoose");
+const { categories } = require("../data/demoData");
+const City = require("../models/city");
+const List = require("../models/list");
+const Place = require("../models/place");
+const SavedPlace = require("../models/savedPlace");
+const User = require("../models/User");
 
-function toPublicUser(user) {
-    if (!user) return null;
-    return { id: user.id, name: user.name, username: user.username, photoUrl: user.photoUrl };
+const CATEGORY_IDS = categories.map((category) => category.id);
+
+/**
+ * Pick the saved row to show. A place can be saved on several lists, so prefer one on
+ * a list the viewer belongs to, and otherwise the one saved first.
+ */
+async function findSavedPlace(placeId, userId) {
+  const rows = await SavedPlace.find({ placeId }).sort({ savedAt: 1 });
+  if (rows.length === 0) return null;
+
+  const myLists = await List.find({ memberIds: userId }, "_id");
+  const mine = rows.find((row) => myLists.some((list) => list._id.equals(row.listId)));
+  return mine || rows[0];
 }
 
-/** Same shape as getPlaceDetail(), or null if the place doesn't exist. */
-function getPlaceDetail(placeId) {
-    const place = places.find((item) => item.id === placeId);
-    if (!place) return null;
+/** The place detail the screens use, or null if the place doesn't exist. */
+async function getPlaceDetail(placeId, userId) {
+  if (!mongoose.isValidObjectId(placeId)) return null;
+  const place = await Place.findById(placeId);
+  if (!place) return null;
 
-    const city = cities.find((item) => item.id === place.cityId);
-    const category = categories.find((item) => item.id === place.categoryId);
-    const saved = savedPlaces.find((item) => item.placeId === placeId);
+  const city = await City.findById(place.cityId);
+  const category = categories.find((item) => item.id === place.categoryId);
+  const saved = await findSavedPlace(place._id, userId);
+  const savedBy = saved ? await User.findById(saved.savedBy) : null;
 
-    return {
-        id: place.id,
-        cityId: place.cityId,
-        cityName: city ? city.name : "",
-        name: place.name,
-        categoryId: place.categoryId,
-        categoryLabel: category ? category.label : "Other",
-        neighborhood: place.neighborhood,
-        coordinates: place.coordinates,
-        photoUrl: saved ? saved.thumbnailUrl : place.photoUrl,
-        sourcePlatform: saved ? saved.sourcePlatform : null,
-        sourceUrl: saved ? saved.sourceUrl : null,
-        savedBy: toPublicUser(saved && users.find((user) => user.id === saved.savedBy)),
-        savedPlaceId: saved ? saved.id : null,
-    };
+  return {
+    id: place.id,
+    cityId: String(place.cityId),
+    cityName: city ? city.name : "",
+    name: place.name,
+    categoryId: place.categoryId,
+    categoryLabel: category ? category.label : "Other",
+    neighborhood: place.neighborhood,
+    coordinates: place.coordinates ? { lat: place.coordinates.lat, lng: place.coordinates.lng } : null,
+    photoUrl: saved?.thumbnailUrl ?? place.photoUrl,
+    sourcePlatform: saved?.sourcePlatform ?? null,
+    sourceUrl: saved?.sourceUrl ?? null,
+    savedBy: savedBy ? {
+      id: savedBy.id,
+      name: savedBy.name,
+      username: savedBy.username,
+      photoUrl: savedBy.photoUrl,
+    } : null,
+    savedPlaceId: saved ? saved.id : null,
+  };
 }
 
 /**
- * { ok: true }
- * { ok: false, reason: "missing_place" | "invalid", error }
- * The route turns missing_place into 404 and invalid into 400.
+ * Saves the edit. The route has already checked the fields, so this only needs the place.
+ * Returns { ok: true } or { ok: false, reason: "missing_place" }.
  */
-function updatePlaceDetails(placeId, { name, categoryId, neighborhood } = {}) {
-    const place = places.find((item) => item.id === placeId);
-    if (!place) {
-        return { ok: false, reason: "missing_place", error: "This place no longer exists." };
-    }
-    if (typeof name !== "string" || name.trim() === "") {
-        return { ok: false, reason: "invalid", error: "Give the place a name." };
-    }
-    if (typeof neighborhood !== "string") {
-        return { ok: false, reason: "invalid", error: "The neighborhood has to be text." };
-    }
-    if (!categories.some((item) => item.id === categoryId)) {
-        return { ok: false, reason: "invalid", error: "Pick a category from the list." };
-    }
+async function updatePlaceDetails(placeId, { name, categoryId, neighborhood }) {
+  if (!mongoose.isValidObjectId(placeId)) return { ok: false, reason: "missing_place" };
 
-    place.name = name.trim();
-    place.categoryId = categoryId;
-    place.neighborhood = neighborhood.trim();
-    return { ok: true };
+  const place = await Place.findById(placeId);
+  if (!place) return { ok: false, reason: "missing_place" };
+
+  place.name = name;
+  place.categoryId = categoryId;
+  place.neighborhood = neighborhood;
+  await place.save();
+  return { ok: true };
 }
 
-module.exports = { getPlaceDetail, updatePlaceDetails };
+module.exports = { getPlaceDetail, updatePlaceDetails, CATEGORY_IDS };
