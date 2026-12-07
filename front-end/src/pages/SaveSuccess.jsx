@@ -15,8 +15,8 @@ export default function SaveSuccess() {
   }
   return (
     <section className="px-5 py-6 pb-20">
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Saved!</h1>
-      <p className="mb-6 leading-normal">
+      <h1 className="mb-4 text-[1.75rem] leading-[1.2] font-bold">Saved!</h1>
+      <p className="mb-6 rounded-card bg-subtle p-4 leading-normal">
         <strong>{placeName}</strong> was added to your {cityName} list. Your group can vote on it
         from the city page.
       </p>

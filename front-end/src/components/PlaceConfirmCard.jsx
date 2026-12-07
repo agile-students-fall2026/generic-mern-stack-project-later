@@ -29,9 +29,8 @@ export default function PlaceConfirmCard({
     return (
       <button
         type="button"
-        className={`flex w-full items-center gap-3 rounded-input bg-surface px-4 py-2 text-left ${
-          isSelected ? 'border-2 border-ink' : 'border border-border'
-        }`}
+        className={`flex w-full items-center gap-3 rounded-card bg-surface p-3 text-left shadow-card ${isSelected ? 'border-2 border-brand' : 'border border-border'
+          }`}
         onClick={onSelect}
         aria-pressed={isSelected}
       >
@@ -47,7 +46,7 @@ export default function PlaceConfirmCard({
           </span>
         </span>
         {bestMatch && (
-          <Badge className="shrink-0 bg-peach px-2.5 py-0.5 font-semibold">Best Match</Badge>
+          <Badge className="shrink-0 bg-peach px-2.5 py-0.5 font-semibold text-brand-dark!">Best match</Badge>
         )}
       </button>
     )
@@ -55,11 +54,11 @@ export default function PlaceConfirmCard({
 
   // Big card on Place Found
   return (
-    <article className="mb-4 border border-ink">
-      <div className="block h-40 overflow-hidden bg-border">
+    <article className="mb-4 overflow-hidden rounded-card bg-surface shadow-card">
+      <div className="block h-48 overflow-hidden bg-border">
         <img className="size-full object-cover" src={thumbnailUrl} alt="" />
       </div>
-      <div className="px-4 py-3">
+      <div className="p-3">
         <h2 className="mb-1 text-lg font-bold">{name}</h2>
         <p className="mb-2 text-sm text-muted">{subtitle}</p>
         {TagRow}

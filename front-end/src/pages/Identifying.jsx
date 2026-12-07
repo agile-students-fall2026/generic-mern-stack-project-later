@@ -109,23 +109,23 @@ export default function Identifying() {
         categoryLabel={card.categoryLabel}
         sourceTag={card.sourceTag}
       />
-      <p className="mb-4 border border-ink px-4 py-3">{card.sharingMessage}</p>
+      <p className="mb-4 rounded-card bg-subtle p-4 text-sm">{card.sharingMessage}</p>
       {card.duplicate && (
         <DuplicateWarning placeName={card.name} placeId={card.placeId} />
       )}
       {saveError && (
         <p className="mb-4 text-sm text-error" role="alert">{saveError}</p>
       )}
-    <Button
-      className="mb-3 w-full"
-      disabled={Boolean(card.duplicate) || saving}
-      onClick={handleSave}
-    >
-      {saving ? 'Saving…' : `Save to ${card.cityName}`}
-    </Button>
-    <Button variant="link" className="w-full text-muted" onClick={handleNotIt}>
-      Not it? See other matches
-    </Button>
+      <Button
+        className="mb-3 w-full"
+        disabled={Boolean(card.duplicate) || saving}
+        onClick={handleSave}
+      >
+        {saving ? 'Saving…' : `Save to ${card.cityName}`}
+      </Button>
+      <Button variant="link" className="w-full text-muted" onClick={handleNotIt}>
+        Not it? See other matches
+      </Button>
     </section>
   )
 }
