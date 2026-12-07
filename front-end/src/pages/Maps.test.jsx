@@ -1,3 +1,5 @@
+import { sdk } from '../test/mockGoogleMaps'
+import { categoryColors } from '../components/mapPresentation'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -8,10 +10,11 @@ import PlaceMap from '../components/PlaceMap'
 import * as data from '../data/mockDataLayer'
 import * as cityApi from '../api/cityLists'
 import * as configApi from '../api/config'
+import { setToken, clearToken } from '../api/token'
 
-// JSDOM does not fetch image resources: these tests exercise real Leaflet DOM
-// and event handling without downloading public map tiles.
+
 beforeEach(() => {
+  setToken('test-token')
   vi.spyOn(cityApi, 'getMyCityLists').mockImplementation(async () => data.getUserCityHeaders('u_1'))
   vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => data.getCityHeaders().find((city) => city.id === id))
   vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => data.getRankedCityPlaces(id))
@@ -34,19 +37,23 @@ function renderMap(path, element) {
 }
 
 afterEach(() => {
+  clearToken()
   cleanup()
   vi.restoreAllMocks()
 })
 
 describe('City map and category integration', () => {
-  it('opens a focused pin with Enter or Space', async () => {
+  it('uses the configured map ID and a clickable, category-colored marker at the saved location', async () => {
     renderMap('/city/c_paris?view=map')
     const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
-    fireEvent.keyDown(pin, { key: 'Enter' })
-    expect(screen.getByRole('region', { name: 'Selected place' })).toBeTruthy()
+    const merci = data.getRankedCityPlaces('c_paris').find((place) => place.name === 'Merci')
+    expect(pin.closest('[data-map-id]').dataset.mapId).toBe('test-map-id')
+    expect(JSON.parse(pin.dataset.position)).toEqual(merci.coordinates)
+    expect(pin.querySelector('[data-pin-color]').dataset.pinColor).toBe(categoryColors.shopping)
+    expect(pin.disabled).toBe(false)
+    fireEvent.click(pin)
     fireEvent.click(screen.getByRole('button', { name: 'Close place preview' }))
-    fireEvent.keyDown(pin, { key: ' ' })
-    expect(screen.getByRole('region', { name: 'Selected place' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Selected place' })).toBeNull()
   })
 
   it('opens a marker preview and follows its detail route under Strict Mode', async () => {
@@ -105,17 +112,14 @@ describe('City map and category integration', () => {
     expect(screen.getByRole('link', { name: missing.name }).getAttribute('href')).toBe(`/place/${missing.id}`)
   })
 
-  it('keeps markers usable after tile failures and offers retry', async () => {
+  it.each(['FAILED', 'AUTH_FAILURE', 'missing map ID'])('keeps places accessible when the map cannot load (%s)', async (failure) => {
+    if (failure === 'missing map ID') vi.stubEnv('VITE_GOOGLE_MAP_ID', '')
+    else sdk.status = failure
     renderMap('/city/c_paris?view=map')
-    const map = await screen.findByRole('region', { name: 'Paris places map' })
-    const tile = map.querySelector('img.leaflet-tile')
-    expect(tile).toBeTruthy()
-    fireEvent.error(tile)
-    expect(screen.getByText(/map background couldn’t load/)).toBeTruthy()
-    fireEvent.click(within(map).getByRole('button', { name: 'Merci — Shopping' }))
-    expect(screen.getByRole('region', { name: 'Selected place' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Retry map background' }))
-    expect(screen.queryByText(/map background couldn’t load/)).toBeNull()
+    await screen.findByText('The map is unavailable.')
+    fireEvent.click(screen.getByRole('button', { name: 'Merci' }))
+    const preview = screen.getByRole('region', { name: 'Selected place' })
+    expect(within(preview).getByRole('link', { name: /View place details/ }).getAttribute('href')).toBe('/place/p_8')
   })
 })
 
