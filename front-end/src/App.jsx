@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router'
 import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
 
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -36,27 +37,29 @@ export default function App() {
       <Route path="/reset-password" element={<ChangePassword />} />
 
       {/* with tab bar */}
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/map" element={<MapTab />} />
-        <Route path="/create" element={<Create />} />
-        <Route path="/create/identifying" element={<Identifying />} />
-        <Route path="/create/matches" element={<SuggestedMatches />} />
-        <Route path="/create/search" element={<SearchPlace />} />
-        <Route path="/create/success" element={<SaveSuccess />} />
-        <Route path="/friends" element={<Friends />} />
-        <Route path="/friends/:userId" element={<FriendProfile />} />
-        <Route path="/invites" element={<Invites />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/profile/edit" element={<EditProfile />} />
-        <Route path="/profile/password" element={<UpdatePassword />} />
-      
-        <Route path="/city/:cityId" element={<CityPage />} />
-        <Route path="/city/:cityId/members" element={<Members />} />
-        <Route path="/city/:cityId/invite" element={<InviteToList />} />
-        <Route path="/place/:placeId" element={<PlaceDetail />} />
-        <Route path="/place/:placeId/edit" element={<EditPlace />} />
-      </Route>
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/map" element={<MapTab />} />
+          <Route path="/create" element={<Create />} />
+          <Route path="/create/identifying" element={<Identifying />} />
+          <Route path="/create/matches" element={<SuggestedMatches />} />
+          <Route path="/create/search" element={<SearchPlace />} />
+          <Route path="/create/success" element={<SaveSuccess />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/friends/:userId" element={<FriendProfile />} />
+          <Route path="/invites" element={<Invites />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/edit" element={<EditProfile />} />
+          <Route path="/profile/password" element={<UpdatePassword />} />
+
+          <Route path="/city/:cityId" element={<CityPage />} />
+          <Route path="/city/:cityId/members" element={<Members />} />
+          <Route path="/city/:cityId/invite" element={<InviteToList />} />
+          <Route path="/place/:placeId" element={<PlaceDetail />} />
+          <Route path="/place/:placeId/edit" element={<EditPlace />} />
+        </Route>
+      </Route>  
 
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

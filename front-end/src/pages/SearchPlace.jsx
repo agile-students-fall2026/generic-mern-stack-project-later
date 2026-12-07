@@ -96,7 +96,7 @@ function PlaceSearch({ context, sourceUrl }) {
           {search.loading ? <LoadingState message="Searching places…" /> : search.error ? (
             <ErrorState message={search.error.message} onRetry={search.retry} />
           ) : search.data?.length === 0 ? (
-            <p role="status" className="rounded-card bg-subtle p-4 text-sm">No places found for “{submitted.query}” in {selectedCity?.name}. Try another name or city, or edit your pasted link above.</p>
+            <p role="status" className="rounded-card bg-subtle px-4 py-3 text-sm">No places found for “{submitted.query}” in {selectedCity?.name}. Try another name or city, or edit your pasted link above.</p>
           ) : (
             <>
               <p role="status" className="mb-3 text-sm text-muted">{search.data?.length} {search.data?.length === 1 ? 'place' : 'places'} found in {selectedCity?.name}. Choose one to review.</p>

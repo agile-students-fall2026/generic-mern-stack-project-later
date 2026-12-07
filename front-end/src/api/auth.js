@@ -16,9 +16,14 @@ export async function signup({ username, email, password }) {
 }
 
 // POST /api/auth/logout
+// The token is cleared first, so the user is logged out locally even if the request fails.
 export async function logout() {
   clearToken()
-  return api.post('/api/auth/logout', {})
+  try {
+    await api.post('/api/auth/logout', {})
+  } catch {
+    // nothing to undo: the server keeps no session
+  }
 }
 
 // POST /api/auth/forgot-password

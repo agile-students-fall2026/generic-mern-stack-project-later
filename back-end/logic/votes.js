@@ -1,59 +1,73 @@
 /**
- * Voting. Back-end copies of getPlaceVotes() and castVote() in
- * front-end/src/data/mockDataLayer.js. One vote per person per place.
+ * Voting. One vote per member per saved place; only list members' votes count.
  */
 
-const { lists, savedPlaces, votes, currentUserId, VOTE_OPTIONS } = require("../data/demoData");
+const mongoose = require("mongoose");
+const List = require("../models/list");
+const SavedPlace = require("../models/savedPlace");
+const Vote = require("../models/vote");
 
-const VOTE_VALUES = VOTE_OPTIONS.map((option) => option.value);
+const { VOTE_VALUES } = Vote;
+
+/** { "must-go": 0, down: 0, pass: 0 }, built from the shared vote options. */
+function emptyTally() {
+    return Object.fromEntries(VOTE_VALUES.map((value) => [value, 0]));
+}
+
+/** The saved place's list members, and whether userId is one of them. null if the saved place or list is gone. */
+async function findVotingList(savedPlaceId, userId) {
+    if (!mongoose.isObjectIdOrHexString(savedPlaceId)) return null;
+    const saved = await SavedPlace.findById(savedPlaceId, "listId").lean();
+    const list = saved && await List.findById(saved.listId, "memberIds").lean();
+    if (!list) return null;
+    return {
+        savedPlaceId: saved._id,
+        memberIds: list.memberIds,
+        canVote: list.memberIds.some((id) => id.equals(userId)),
+    };
+}
+
+async function countVotes(savedPlaceId, memberIds) {
+    const rows = await Vote.aggregate([
+        { $match: { savedPlaceId, userId: { $in: memberIds }, value: { $in: VOTE_VALUES } } },
+        { $group: { _id: "$value", count: { $sum: 1 } } },
+    ]);
+    const counts = emptyTally();
+    for (const { _id, count } of rows) counts[_id] = count;
+    return counts;
+}
+
+async function summarize({ savedPlaceId, memberIds, canVote }, myVote) {
+    return { savedPlaceId: String(savedPlaceId), canVote, myVote, counts: await countVotes(savedPlaceId, memberIds) };
+}
 
 /** { savedPlaceId, canVote, myVote, counts } or null if the saved place / list is gone. */
-function getPlaceVotes(savedPlaceId, userId = currentUserId) {
-    const saved = savedPlaces.find((item) => item.id === savedPlaceId);
-    const list = saved && lists.find((item) => item.id === saved.listId);
-    if (!saved || !list) return null;
-
-    // Only list members' votes count (same rule as the ranked city list)
-    const counts = { "must-go": 0, down: 0, pass: 0 };
-    votes
-        .filter((vote) => vote.savedPlaceId === savedPlaceId && list.memberIds.includes(vote.userId))
-        .forEach((vote) => {
-            if (Object.hasOwn(counts, vote.value)) counts[vote.value] += 1;
-        });
-
-    const canVote = list.memberIds.includes(userId);
-    const mine = canVote
-        ? votes.find((vote) => vote.savedPlaceId === savedPlaceId && vote.userId === userId)
+async function getPlaceVotes(savedPlaceId, userId) {
+    const target = await findVotingList(savedPlaceId, userId);
+    if (!target) return null;
+    const mine = target.canVote
+        ? await Vote.findOne({ savedPlaceId: target.savedPlaceId, userId }, "value").lean()
         : null;
-
-    return { savedPlaceId, canVote, myVote: mine ? mine.value : null, counts };
+    return summarize(target, mine?.value ?? null);
 }
 
 /**
- * { ok: true, ...getPlaceVotes() }
- * { ok: false, reason: "invalid_vote" | "missing_saved_place" | "not_member", error }
+ * { ok: true, savedPlaceId, canVote, myVote, counts }
+ * { ok: false, status: 404 | 403, error }
+ * The route checks that value is one of VOTE_VALUES.
  */
-function castVote(savedPlaceId, value, userId = currentUserId) {
-    if (!VOTE_VALUES.includes(value)) {
-        return { ok: false, reason: "invalid_vote", error: "Unknown vote." };
-    }
+async function castVote(savedPlaceId, value, userId) {
+    const target = await findVotingList(savedPlaceId, userId);
+    if (!target) return { ok: false, status: 404, error: "Saved place not found" };
+    if (!target.canVote) return { ok: false, status: 403, error: "Only list members can vote." };
 
-    const current = getPlaceVotes(savedPlaceId, userId);
-    if (!current) {
-        return { ok: false, reason: "missing_saved_place", error: "This place is no longer on the list." };
-    }
-    if (!current.canVote) {
-        return { ok: false, reason: "not_member", error: "Only list members can vote." };
-    }
-
-    const existing = votes.find((vote) => vote.savedPlaceId === savedPlaceId && vote.userId === userId);
-    if (existing) {
-        existing.value = value;
-    } else {
-        votes.push({ id: `v_${Date.now()}`, savedPlaceId, userId, value });
-    }
-
-    return { ok: true, ...getPlaceVotes(savedPlaceId, userId) };
+    // Upsert on the unique key: a second vote replaces the first instead of adding a row.
+    await Vote.updateOne(
+        { savedPlaceId: target.savedPlaceId, userId },
+        { $set: { value } },
+        { upsert: true, runValidators: true },
+    );
+    return { ok: true, ...(await summarize(target, value)) };
 }
 
-module.exports = { VOTE_VALUES, getPlaceVotes, castVote };
+module.exports = { VOTE_VALUES, emptyTally, getPlaceVotes, castVote };

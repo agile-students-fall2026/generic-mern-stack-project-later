@@ -62,4 +62,7 @@ userSchema.methods.checkPassword = function (plain) {
 userSchema.set("toJSON", { virtuals: true, transform: cleanOutput });
 userSchema.set("toObject", { virtuals: true, transform: cleanOutput });
 
-module.exports = mongoose.models.User || mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model("User", userSchema);
+User.DISCOVERABILITY = DISCOVERABILITY;
+
+module.exports = User;
