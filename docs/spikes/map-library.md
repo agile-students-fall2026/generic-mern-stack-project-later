@@ -3,7 +3,7 @@
 - Owner: Inoo Jung (`ij2298-oss`)
 - Date: October 26, 2026
 - Issue: [#110 — Choose a map library](https://github.com/agile-students-fall2026/generic-mern-stack-project-later/issues/110)
-- Status: Research complete; proposed decision for peer review. Front-end integration is separate.
+- Status: Superseded by [#245](https://github.com/agile-students-fall2026/generic-mern-stack-project-later/issues/245) and [#246](https://github.com/agile-students-fall2026/generic-mern-stack-project-later/issues/246). Both map screens now use Google Maps. The original Sprint 1 decision is preserved below.
 
 ## Decision
 

@@ -19,9 +19,6 @@ beforeEach(() => {
   vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => data.getCityHeaders().find((city) => city.id === id))
   vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => data.getRankedCityPlaces(id))
   vi.spyOn(configApi, 'getConfig').mockResolvedValue({ categories: data.getPlaceCategories() })
-  // Leaflet needs a viewport size; JSDOM has no layout engine.
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(320)
 })
 
 function renderMap(path, element) {
@@ -137,17 +134,40 @@ describe('Map tab', () => {
     const router = renderMap('/map')
     const select = await screen.findByRole('combobox', { name: 'City' })
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
+    const coordinatesFor = (id) => data.getRankedCityPlaces(id).map((place) => place.coordinates)
+    const fittedPins = () => sdk.map.fitBounds.mock.lastCall[0].points
+    expect(fittedPins()).toHaveLength(8)
+    expect(fittedPins()).toEqual(expect.arrayContaining([...coordinatesFor('c_nyc'), ...coordinatesFor('c_paris')]))
     fireEvent.change(select, { target: { value: 'c_nyc' } })
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(5)
+    expect(fittedPins()).toHaveLength(5)
+    expect(fittedPins()).toEqual(expect.arrayContaining(coordinatesFor('c_nyc')))
     fireEvent.click(screen.getByRole('button', { name: 'Food', exact: true }))
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(1)
     expect(screen.getByRole('button', { name: "Joe's Pizza — Food" })).toBeTruthy()
+    const pizza = data.getRankedCityPlaces('c_nyc').find((place) => place.name === "Joe's Pizza")
+    expect(sdk.map.setCenter).toHaveBeenLastCalledWith(pizza.coordinates)
+    expect(sdk.map.setZoom).toHaveBeenLastCalledWith(15)
     fireEvent.change(select, { target: { value: 'c_paris' } })
     expect(screen.getByRole('button', { name: 'Du Pain et des Idées — Food' })).toBeTruthy()
     expect(router.state.location.search).toContain('category=food')
     fireEvent.click(screen.getByRole('link', { name: /Open Paris list/ }))
     await screen.findByRole('list', { name: 'Places ranked by must-go votes' })
     expect(router.state.location.search).toBe('?view=list&category=food')
+  })
+
+  it('uses a world view for multiple empty cities and centers an individually selected city', async () => {
+    const nyc = { id: 'c_nyc', name: 'New York', coordinates: { lat: 40.71, lng: -74 } }
+    const paris = { id: 'c_paris', name: 'Paris', coordinates: { lat: 48.86, lng: 2.35 } }
+    cityApi.getMyCityLists.mockResolvedValue([nyc, paris])
+    cityApi.getCityPlaces.mockResolvedValue([])
+    renderMap('/map')
+    const select = await screen.findByRole('combobox', { name: 'City' })
+    expect(sdk.map.setZoom).toHaveBeenLastCalledWith(2)
+    fireEvent.change(select, { target: { value: paris.id } })
+    expect(sdk.map.setCenter).toHaveBeenLastCalledWith(paris.coordinates)
+    expect(sdk.map.setZoom).toHaveBeenLastCalledWith(12)
+    expect(screen.getByText('No places to show on this map.')).toBeTruthy()
   })
 
   it('provides useful links when the user has no lists', async () => {
