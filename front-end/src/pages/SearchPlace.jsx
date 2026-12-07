@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { getSearchCities, searchPlaces } from '../api/createFlow'
+import { getSearchCities, searchPlacesByCity } from '../api/createFlow'
 import { useApi } from '../hooks/useApi'
 import TextField from '../components/TextField'
 import Button from '../components/Button'
 import CategoryTag from '../components/CategoryTag'
 import { ErrorState, LoadingState } from '../components/LoadState'
+
+// How many saved cities to suggest under the City box
+const MAX_CITY_SUGGESTIONS = 5
+
+function cityLabel(city) {
+  return `${city.name}, ${city.country}`
+}
 
 export default function SearchPlace() {
   const location = useLocation()
@@ -28,28 +35,42 @@ export default function SearchPlace() {
 function PlaceSearch({ context, sourceUrl }) {
   const navigate = useNavigate()
   const cities = useApi(getSearchCities)
-  const [cityId, setCityId] = useState(context.cityId ?? '')
+  // null until the user types, so the city from the lookup can fill the box once cities load
+  const [typedCity, setTypedCity] = useState(null)
   const [text, setText] = useState('')
   const [submitted, setSubmitted] = useState(null)
   const search = useApi(
     (options) => submitted
-      ? searchPlaces(submitted.cityId, submitted.query, options)
+      ? searchPlacesByCity(submitted.city, submitted.query, options)
       : Promise.resolve(null),
     [submitted],
   )
-  const selectedCity = cities.data?.find((city) => city.id === cityId)
+
+  const lookupCity = cities.data?.find((city) => city.id === context.cityId)
+  const city = typedCity ?? context.cityName ?? (lookupCity ? cityLabel(lookupCity) : '')
+  const typed = city.trim().toLowerCase()
+  // Saved cities that contain what was typed. Any other city can still be typed in full.
+  const suggestions = (cities.data ?? [])
+    .map(cityLabel)
+    .filter((label) => label.toLowerCase().includes(typed) && label.toLowerCase() !== typed)
+    .slice(0, MAX_CITY_SUGGESTIONS)
+
+  function chooseCity(value) {
+    setTypedCity(value)
+    setSubmitted(null)
+  }
 
   function handleSearch(event) {
     event.preventDefault()
-    if (!selectedCity || !text.trim()) return
-    setSubmitted({ cityId, query: text.trim() })
+    if (!city.trim() || !text.trim()) return
+    setSubmitted({ city: city.trim(), query: text.trim() })
   }
 
   function choosePlace(placeId) {
     // An unmatched link has no lookup ID. Preserve its source without inventing one.
     const lookup = context.lookup ?? sourceFromUrl(sourceUrl)
     navigate('/create/identifying', {
-      state: { lookup, sourceUrl, placeId, cityId, manualSearch: true },
+      state: { lookup, sourceUrl, placeId, cityName: submitted.city, manualSearch: true },
     })
   }
 
@@ -63,21 +84,24 @@ function PlaceSearch({ context, sourceUrl }) {
 
       {cities.loading ? <LoadingState message="Loading cities…" /> : cities.error ? (
         <ErrorState message={cities.error.message} onRetry={cities.retry} />
-      ) : cities.data.length === 0 ? (
-        <p role="status" className="mt-6 text-muted">No cities are available to search yet. You can edit your link and try again.</p>
       ) : (
         <form onSubmit={handleSearch} className="mt-6 flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">City</span>
-            <select
-              className="min-h-11 input-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              value={selectedCity ? cityId : ''}
-              onChange={(event) => { setCityId(event.target.value); setSubmitted(null) }}
-            >
-              <option value="">Choose a city</option>
-              {cities.data.map((city) => <option key={city.id} value={city.id}>{city.name}, {city.country}</option>)}
-            </select>
-          </label>
+          <TextField
+            label="City"
+            value={city}
+            onChange={(event) => chooseCity(event.target.value)}
+            hint="Pick one below or type any city, like Madrid, Spain."
+            autoComplete="off"
+          />
+          {suggestions.length > 0 && (
+            <div role="group" aria-label="Suggested cities" className="-mt-2 flex flex-wrap gap-2">
+              {suggestions.map((label) => (
+                <Button key={label} variant="secondary" className="px-3 text-sm" onClick={() => chooseCity(label)}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+          )}
           <TextField
             label="Place name, neighborhood or category"
             type="search"
@@ -85,7 +109,7 @@ function PlaceSearch({ context, sourceUrl }) {
             onChange={(event) => { setText(event.target.value); setSubmitted(null) }}
             autoComplete="off"
           />
-          <Button type="submit" disabled={!selectedCity || !text.trim() || Boolean(submitted && search.loading)}>
+          <Button type="submit" disabled={!city.trim() || !text.trim() || Boolean(submitted && search.loading)}>
             {submitted && search.loading ? 'Searching…' : 'Search places'}
           </Button>
         </form>
@@ -96,10 +120,10 @@ function PlaceSearch({ context, sourceUrl }) {
           {search.loading ? <LoadingState message="Searching places…" /> : search.error ? (
             <ErrorState message={search.error.message} onRetry={search.retry} />
           ) : search.data?.length === 0 ? (
-            <p role="status" className="rounded-card bg-subtle px-4 py-3 text-sm">No places found for “{submitted.query}” in {selectedCity?.name}. Try another name or city, or edit your pasted link above.</p>
+            <p role="status" className="rounded-card bg-subtle px-4 py-3 text-sm">No places found for “{submitted.query}” in {submitted.city}. Try another name or city, or edit your pasted link above.</p>
           ) : (
             <>
-              <p role="status" className="mb-3 text-sm text-muted">{search.data?.length} {search.data?.length === 1 ? 'place' : 'places'} found in {selectedCity?.name}. Choose one to review.</p>
+              <p role="status" className="mb-3 text-sm text-muted">{search.data?.length} {search.data?.length === 1 ? 'place' : 'places'} found in {submitted.city}. Choose one to review.</p>
               <ul className="flex flex-col gap-3">
                 {search.data?.map((place) => (
                   <li key={place.placeId}>

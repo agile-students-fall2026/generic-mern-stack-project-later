@@ -25,8 +25,11 @@ function renderFlow(path = '/create/search', state = { sourceUrl }) {
   return router
 }
 
-function searchFor(text = 'Cafe', cityId = 'city_server') {
-  fireEvent.change(screen.getByRole('combobox', { name: 'City' }), { target: { value: cityId } })
+const cityBox = () => screen.getByRole('textbox', { name: /City/ })
+const findCityBox = () => screen.findByRole('textbox', { name: /City/ })
+
+function searchFor(text = 'Cafe', city = 'Server City, Test Country') {
+  fireEvent.change(cityBox(), { target: { value: city } })
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
   fireEvent.click(screen.getByRole('button', { name: 'Search places' }))
 }
@@ -61,8 +64,8 @@ describe('Manual place search', () => {
     fireEvent.change(screen.getByPlaceholderText('link…'), { target: { value: sourceUrl } })
     fireEvent.click(screen.getByRole('button', { name: 'Find the place' }))
     fireEvent.click(await screen.findByRole('link', { name: 'Search manually' }))
-    await screen.findByRole('option', { name: 'Server City, Test Country' })
-    expect(screen.getByRole('combobox').value).toBe('')
+    await screen.findByRole('button', { name: 'Server City, Test Country' })
+    expect(cityBox().value).toBe('')
     searchFor('Cafe & tea')
     const resultButton = await screen.findByRole('button', { name: /Server Cafe/ })
     expect(screen.getByText('Food').className).toContain('bg-peach')
@@ -72,14 +75,32 @@ describe('Manual place search', () => {
     expect(screen.getByText('Food').className).toContain('bg-peach')
     expect(screen.getByText('Riverside')).toBeTruthy()
     expect(fetch.mock.calls.some(([url]) => url.endsWith('/api/saved-places'))).toBe(false)
-    const searchCall = fetch.mock.calls.find(([url]) => url.includes('/search?'))
-    expect(new URL(searchCall[0]).pathname).toBe('/api/cities/city_server/search')
-    expect(new URL(searchCall[0]).searchParams.get('q')).toBe('Cafe & tea')
+    const searchCall = new URL(fetch.mock.calls.find(([url]) => url.includes('/search?'))[0])
+    expect(searchCall.pathname).toBe('/api/search')
+    expect(searchCall.searchParams.get('city')).toBe('Server City, Test Country')
+    expect(searchCall.searchParams.get('q')).toBe('Cafe & tea')
     fireEvent.click(screen.getByRole('button', { name: 'Save to Server City' }))
     expect(await screen.findByRole('heading', { name: 'Saved!' })).toBeTruthy()
     const saveCall = fetch.mock.calls.find(([url]) => url.endsWith('/api/saved-places'))
     expect(JSON.parse(saveCall[1].body)).toEqual({ placeId: result.placeId, lookup: { url: sourceUrl, platform: 'TikTok' } })
     expect(fetch.mock.calls.find(([url]) => url.includes('/card'))[0]).not.toContain('lookupId=')
+  })
+
+  it('searches a city that is not saved yet, and fills the box from a suggestion', async () => {
+    renderFlow()
+    await findCityBox()
+    fireEvent.change(cityBox(), { target: { value: 'oth' } })
+    expect(screen.queryByRole('button', { name: 'Server City, Test Country' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Other City, Test Country' }))
+    expect(cityBox().value).toBe('Other City, Test Country')
+    expect(screen.queryByRole('group', { name: 'Suggested cities' })).toBeNull()
+
+    searchFor('Casa Orellana', 'Madrid')
+    await screen.findByRole('button', { name: /Server Cafe/ })
+    const call = new URL(fetch.mock.calls.at(-1)[0])
+    expect(call.pathname).toBe('/api/search')
+    expect(call.searchParams.get('city')).toBe('Madrid')
+    expect(screen.getByText(/found in Madrid/)).toBeTruthy()
   })
 
   it('preserves a known failed lookup and keeps the pasted link when editing after no results', async () => {
@@ -88,7 +109,7 @@ describe('Manual place search', () => {
     renderFlow('/create', { sourceUrl })
     fireEvent.click(screen.getByRole('button', { name: 'Find the place' }))
     fireEvent.click(await screen.findByRole('link', { name: 'Search manually' }))
-    await screen.findByRole('combobox')
+    await findCityBox()
     fetch.mockResolvedValueOnce(json([]))
     searchFor('Nothing here')
     expect(await screen.findByText(/No places found for/)).toBeTruthy()
@@ -102,7 +123,7 @@ describe('Manual place search', () => {
     renderFlow()
     expect((await screen.findByRole('alert')).textContent).toContain("Can't reach the server")
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    await screen.findByRole('combobox')
+    await findCityBox()
     fetch.mockResolvedValueOnce(json({ error: 'Search unavailable' }, 503))
     searchFor()
     expect((await screen.findByRole('alert')).textContent).toContain('Search unavailable')
@@ -113,14 +134,14 @@ describe('Manual place search', () => {
 
   it('does not show stale results when the user changes cities during a request', async () => {
     renderFlow()
-    await screen.findByRole('combobox')
+    await findCityBox()
     let finishOld
     fetch.mockImplementationOnce(() => new Promise((resolve) => { finishOld = resolve }))
     searchFor('Old')
     const oldRequest = fetch.mock.calls.at(-1)[1]
     expect(screen.getByText('Searching places…')).toBeTruthy()
     fetch.mockResolvedValueOnce(json([{ ...result, placeId: 'other', name: 'Other Cafe' }]))
-    searchFor('Other', 'city_other')
+    searchFor('Other', 'Other City, Test Country')
     expect(await screen.findByRole('button', { name: /Other Cafe/ })).toBeTruthy()
     expect(oldRequest.signal.aborted).toBe(true)
     await act(() => finishOld(json([{ ...result, name: 'Old Cafe' }])))
@@ -134,8 +155,8 @@ describe('Manual place search', () => {
     const lookup = { id: 'known_link', url: sourceUrl, platform: 'TikTok', status: 'ambiguous' }
     renderFlow('/create/matches', { lookup, cityId: 'city_server', candidates: [] })
     fireEvent.click(screen.getByRole('link', { name: 'None of these? Search manually' }))
-    await screen.findByRole('combobox')
-    expect(screen.getByRole('combobox').value).toBe('city_server')
+    await findCityBox()
+    expect(cityBox().value).toBe('Server City, Test Country')
     searchFor()
     await screen.findByRole('button', { name: /Server Cafe/ })
     fetch.mockResolvedValueOnce(json({ ...card, duplicate: { id: 'already_saved' } }))
@@ -149,7 +170,7 @@ describe('Manual place search', () => {
 
   it('shows fallbacks for missing photos and does not search blank text', async () => {
     renderFlow()
-    await screen.findByRole('combobox')
+    await findCityBox()
     searchFor('   ')
     expect(fetch).toHaveBeenCalledTimes(1)
     searchFor()
@@ -165,7 +186,7 @@ describe('Manual place search', () => {
 
   it('does not show success after a failed save and keeps confirmation available', async () => {
     renderFlow()
-    await screen.findByRole('combobox')
+    await findCityBox()
     searchFor()
     fireEvent.click(await screen.findByRole('button', { name: /Server Cafe/ }))
     await screen.findByRole('button', { name: 'Save to Server City' })
@@ -178,7 +199,7 @@ describe('Manual place search', () => {
 
   it('can return to search if a selected place is no longer available', async () => {
     renderFlow()
-    await screen.findByRole('combobox')
+    await findCityBox()
     searchFor()
     await screen.findByRole('button', { name: /Server Cafe/ })
     fetch.mockResolvedValueOnce(json({ error: 'Place not found' }, 404))

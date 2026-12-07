@@ -40,16 +40,14 @@ export default function Create() {
         return
       }
       const { lookup } = result
-      // Carry candidates and cityId forward. The next pages read them from
-      // navigation state instead of calling the mock data layer.
+      // Carry candidates and cityId forward so the next pages don't ask again.
       const nextState = {
         sourceUrl,
         lookup,
         candidates: result.candidates ?? [],
         cityId: result.cityId,
       }
-      // lookup.status is a second, different status. "ok" above only means
-      // the URL was in the demo list.
+      // lookup.status says which screen comes next.
       if (lookup.status === 'found') {
         navigate('/create/identifying', { state: nextState })
         return
@@ -58,7 +56,7 @@ export default function Create() {
         navigate('/create/matches', { state: nextState })
         return
       }
-      // The demo link exists, but it has no place (lk_4).
+      // Any other lookup status still leaves manual search.
       setError('We could not find a place for that link.')
       setManualSearch(nextState)
     } catch (err) {
@@ -127,14 +125,3 @@ export default function Create() {
     </section>
   )
 }
-/*
-  Demo URLs (can copy-paste for test):
-  Found (NYC):
-  https://www.tiktok.com/@nyceats/video/7301
-  Found (Paris):
-  https://www.instagram.com/p/septime-paris
-  Ambiguous - /create/matches:
-  https://www.instagram.com/reel/paris-croissant
-  Not found (error on this page):
-  https://www.tiktok.com/@random/video/0000
-*/
