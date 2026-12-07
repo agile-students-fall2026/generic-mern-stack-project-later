@@ -20,6 +20,7 @@ const createFlowRoutes = require("./routes/createFlowRoutes");
 const cityListRoutes = require("./routes/cityListRoutes");
 const placeRoutes = require("./routes/placeRoutes");
 const listMemberRoutes = require("./routes/listMemberRoutes");
+const linkExtractionRoutes = require("./routes/linkExtractionRoutes");
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.use("/api", createFlowRoutes);
 app.use("/api", cityListRoutes);
 app.use("/api", placeRoutes);
 app.use("/api", listMemberRoutes);
+app.use("/api", linkExtractionRoutes);
 
 // --- 404 for anything else ---
 app.use((req, res) => {
