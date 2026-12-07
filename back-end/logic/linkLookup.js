@@ -30,6 +30,24 @@ const CITY_AREA_NAMES = new Set([
   "the bronx",
   "staten island",
 ]);
+// Google calls the "Casa Orellana" pin "Orellana House". A pin may match on one
+// shared word, but venue words like "house" are too common to count.
+const MIN_SHARED_WORD = 5;
+const VENUE_WORDS = new Set([
+  "restaurant",
+  "restaurante",
+  "ristorante",
+  "house",
+  "place",
+  "kitchen",
+  "coffee",
+  "bakery",
+  "bistro",
+  "brasserie",
+  "trattoria",
+  "pizzeria",
+  "taqueria",
+]);
 // S5: Brooklyn came back with no locality. These still mean New York.
 const NYC_BOROUGHS = new Set([
   "brooklyn",
@@ -117,12 +135,26 @@ function nameMatches(found, expected) {
   return left.includes(right) || right.includes(left);
 }
 
-function classifyPlaces(places, nameHint) {
+function distinctiveWords(value) {
+  return norm(value)
+    .split(" ")
+    .filter((word) => word.length >= MIN_SHARED_WORD && !VENUE_WORDS.has(word));
+}
+
+function sharesWord(found, expected) {
+  const words = new Set(distinctiveWords(expected));
+  return distinctiveWords(found).some((word) => words.has(word));
+}
+
+// sharedWord is only for the short pin. A whole caption shares words with anything.
+function classifyPlaces(places, nameHint, { sharedWord = false } = {}) {
   if (!Array.isArray(places) || places.length === 0) {
     return { outcome: "none", places: [] };
   }
-  const matched = places.filter((place) => nameMatches(place.displayName, nameHint));
-  const topMatches = nameMatches(places[0].displayName, nameHint);
+  const isMatch = (place) => nameMatches(place.displayName, nameHint)
+    || (sharedWord && sharesWord(place.displayName, nameHint));
+  const matched = places.filter(isMatch);
+  const topMatches = isMatch(places[0]);
   if (!topMatches || matched.length === 0) return { outcome: "none", places: [] };
   if (matched.length === 1) return { outcome: "confirm", places: [places[0]] };
   return { outcome: "suggested", places: matched };
@@ -218,7 +250,7 @@ function buildAttempts(extraction) {
   }
 
   const pin = cleanCaption(extraction.pinText);
-  if (pin) attempts.push({ source: "pin", textQuery: pin, nameHint: pin, useBias: true });
+  if (pin) attempts.push({ source: "pin", textQuery: pin, nameHint: pin, useBias: true, sharedWord: true });
 
   const cleaned = cleanCaption(caption);
   if (cleaned && cleaned !== pin) {
@@ -333,7 +365,7 @@ async function lookupFromExtraction(extraction, deps = {}) {
   for (const attempt of attempts) {
     const bias = attempt.useBias ? await areaBias() : undefined;
     const result = await search(attempt.textQuery, bias ? { locationBias: bias } : {});
-    const classified = classifyPlaces(result.places, attempt.nameHint);
+    const classified = classifyPlaces(result.places, attempt.nameHint, attempt);
     if (classified.outcome === "none") continue;
 
     const storedPlaces = [];

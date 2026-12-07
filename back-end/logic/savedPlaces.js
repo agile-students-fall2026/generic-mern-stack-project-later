@@ -85,11 +85,13 @@ function prepareLookup(lookup) {
   };
 }
 
-async function findOrCreateCity(name, country, session) {
+// coordinates is optional. It is only written when the city is new.
+async function findOrCreateCity(name, country, session, coordinates) {
+  const onInsert = coordinates ? { name, country, coordinates } : { name, country };
   try {
     return await City.findOneAndUpdate(
       { name, country },
-      { $setOnInsert: { name, country } },
+      { $setOnInsert: onInsert },
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, session }
     );
   } catch (error) {
@@ -218,6 +220,8 @@ async function savePlaceToList({ placeId, lookup, userId }, attempt = 0) {
 }
 
 module.exports = {
+  cityFromAddress,
+  findOrCreateCity,
   prepareLookup,
   savePlaceToList,
 };
