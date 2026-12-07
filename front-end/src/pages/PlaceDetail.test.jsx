@@ -24,6 +24,7 @@ const serverPlace = {
     sourceUrl: 'https://www.tiktok.com/@parisviews/1',
     savedBy: { id: 'u_2', name: 'Samantha Chen' },
     savedPlaceId: 'sp_6',
+    canEdit: true,
 }
 
 const serverVotes = {
@@ -92,6 +93,17 @@ describe('PlaceDetail', () => {
         expect(await screen.findByRole('heading', { name: 'Sacré-Cœur' })).toBeTruthy()
         expect(getPlaceVotes).not.toHaveBeenCalled()
         expect(screen.queryByRole('group', { name: 'Are you in?' })).toBeNull()
+    })
+
+    it('shows the correct-this-place link only when the server says canEdit', async () => {
+        renderPlaceDetail()
+        expect(await screen.findByRole('link', { name: /Correct this place/ })).toBeTruthy()
+        cleanup()
+
+        getPlace.mockResolvedValue({ ...serverPlace, canEdit: false })
+        renderPlaceDetail()
+        expect(await screen.findByRole('heading', { name: 'Sacré-Cœur' })).toBeTruthy()
+        expect(screen.queryByRole('link', { name: /Correct this place/ })).toBeNull()
     })
 
     it('shows Place not found on a 404', async () => {

@@ -1,8 +1,3 @@
-/**
- * Place detail + edit, read from and saved to MongoDB.
- * The categories (ids and labels) still come from data/demoData.js, like GET /api/config.
- */
-
 const mongoose = require("mongoose");
 const { categories } = require("../data/demoData");
 const City = require("../models/city");
@@ -13,10 +8,7 @@ const User = require("../models/User");
 
 const CATEGORY_IDS = categories.map((category) => category.id);
 
-/**
- * Pick the saved row to show. A place can be saved on several lists, so prefer one on
- * a list the viewer belongs to, and otherwise the one saved first.
- */
+// A place can be on several lists: prefer one the viewer belongs to, else the first saved
 async function findSavedPlace(placeId, userId) {
   const rows = await SavedPlace.find({ placeId }).sort({ savedAt: 1 });
   if (rows.length === 0) return null;
@@ -26,7 +18,22 @@ async function findSavedPlace(placeId, userId) {
   return mine || rows[0];
 }
 
-/** The place detail the screens use, or null if the place doesn't exist. */
+// One Place is shared by every list that saved it, so only members of such a list may edit it
+async function canEditPlace(placeId, userId) {
+  if (!mongoose.isObjectIdOrHexString(userId)) return false;
+  const myLists = await List.find({ memberIds: userId }, "_id").lean();
+  if (myLists.length === 0) return false;
+  const saved = await SavedPlace.exists({ placeId, listId: { $in: myLists.map((list) => list._id) } });
+  return Boolean(saved);
+}
+
+// Returns "missing_place", "forbidden" or "ok"
+async function checkEditAccess(placeId, userId) {
+  if (!mongoose.isValidObjectId(placeId) || !(await Place.exists({ _id: placeId }))) return "missing_place";
+  return (await canEditPlace(placeId, userId)) ? "ok" : "forbidden";
+}
+
+// Place detail for the screens, or null if the place doesn't exist
 async function getPlaceDetail(placeId, userId) {
   if (!mongoose.isValidObjectId(placeId)) return null;
   const place = await Place.findById(placeId);
@@ -56,13 +63,11 @@ async function getPlaceDetail(placeId, userId) {
       photoUrl: savedBy.photoUrl,
     } : null,
     savedPlaceId: saved ? saved.id : null,
+    canEdit: await canEditPlace(place._id, userId),
   };
 }
 
-/**
- * Saves the edit. The route has already checked the fields, so this only needs the place.
- * Returns { ok: true } or { ok: false, reason: "missing_place" }.
- */
+// The route has already checked access and fields
 async function updatePlaceDetails(placeId, { name, categoryId, neighborhood }) {
   if (!mongoose.isValidObjectId(placeId)) return { ok: false, reason: "missing_place" };
 
@@ -76,4 +81,4 @@ async function updatePlaceDetails(placeId, { name, categoryId, neighborhood }) {
   return { ok: true };
 }
 
-module.exports = { getPlaceDetail, updatePlaceDetails, CATEGORY_IDS };
+module.exports = { getPlaceDetail, updatePlaceDetails, checkEditAccess, CATEGORY_IDS };

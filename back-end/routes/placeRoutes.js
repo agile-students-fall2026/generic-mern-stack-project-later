@@ -1,13 +1,7 @@
-/**
- * GET   /api/places/:id   -> getPlaceDetail()
- * PATCH /api/places/:id   -> updatePlaceDetails()
- *       body { name, categoryId, neighborhood }
- */
-
 const express = require("express");
 const { body } = require("express-validator");
 const validateRequest = require("../middleware/validateRequest");
-const { getPlaceDetail, updatePlaceDetails, CATEGORY_IDS } = require("../logic/places");
+const { getPlaceDetail, updatePlaceDetails, checkEditAccess, CATEGORY_IDS } = require("../logic/places");
 
 const router = express.Router();
 
@@ -29,7 +23,17 @@ router.get("/places/:id", async (req, res) => {
   return res.json(place);
 });
 
-router.patch("/places/:id", validateEdit, async (req, res) => {
+// Runs before the field checks
+async function requireEditAccess(req, res, next) {
+  const access = await checkEditAccess(req.params.id, req.user.id);
+  if (access === "missing_place") return res.status(404).json({ error: "Place not found" });
+  if (access === "forbidden") {
+    return res.status(403).json({ error: "Only members of a list with this place saved can edit it." });
+  }
+  return next();
+}
+
+router.patch("/places/:id", requireEditAccess, validateEdit, async (req, res) => {
   const result = await updatePlaceDetails(req.params.id, req.body);
   if (!result.ok) return res.status(404).json({ error: "Place not found" });
 
