@@ -2,24 +2,32 @@ const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
 const { cities, currentUserId, lists } = require("../data/demoData");
+const { insertFixtures } = require("./support/fixtures");
 
 const { authHeader } = require("./helpers/authHeader");
 
-const get = (path) => request.execute(app).get(path).set(authHeader());
+const get = (path, userId) => request.execute(app).get(path).set(authHeader(userId));
 
 describe("Friend routes", () => {
+    let siyona;
+    before(async function () {
+        this.timeout(30000);
+        const seed = await insertFixtures();
+        siyona = String(seed.users.find(({ username }) => username === "siyona")._id);
+    });
+
     it("lists friends sorted by name with shared cities", async () => {
-        const res = await get("/api/friends");
+        const res = await get("/api/friends", siyona);
         expect(res.status).to.equal(200);
-        expect(res.body.map(({ id }) => id)).to.deep.equal(["u_5", "u_2", "u_4"]);
+        expect(res.body.map(({ username }) => username)).to.deep.equal(["arjunsh", "samantha", "tiffy"]);
         expect(res.body.map(({ sharedCities }) => sharedCities)).to.deep.equal([[], ["Paris"], ["Paris"]]);
         expect(res.body[0]).to.not.have.property("password");
     });
 
     it("filters by username, ignoring case and a leading @", async () => {
-        const res = await get("/api/friends?q=@TIF");
+        const res = await get("/api/friends?q=@TIF", siyona);
         expect(res.body.map(({ username }) => username)).to.deep.equal(["tiffy"]);
-        const none = await get("/api/friends?q=zzz");
+        const none = await get("/api/friends?q=zzz", siyona);
         expect(none.status).to.equal(200);
         expect(none.body).to.deep.equal([]);
     });
