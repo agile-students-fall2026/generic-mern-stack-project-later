@@ -185,6 +185,34 @@ describe("link lookup via Places", function () {
     expect(search.calls[1].locationBias.circle.radius).to.equal(CITY_RADIUS_M);
   });
 
+  it("matches a pin that shares one distinctive word with Google's name", async function () {
+    const search = scriptedSearch([[place("Orellana House")]]);
+    const result = await lookupFromExtraction(extraction({
+      url: "https://www.tiktok.com/@editsbybentley/video/7684929441222413598",
+      caption: "everything at Casa Orellana is a good choice #dinnermadrid",
+      pinText: "Casa Orellana",
+    }), deps(search));
+
+    expect(search.calls[0].textQuery).to.equal("Casa Orellana");
+    expect(result.screen).to.equal("confirm");
+    expect(result.places[0].name).to.equal("Orellana House");
+  });
+
+  it("does not count venue words, or words shared with the whole caption", async function () {
+    const search = scriptedSearch([
+      [place("Coffee House Roasters")],
+      [place("Downtown Diner")],
+    ]);
+    const result = await lookupFromExtraction(extraction({
+      url: "https://www.tiktok.com/@coffee/video/9",
+      caption: "loved the vibe downtown",
+      pinText: "The Coffee House",
+    }), deps(search));
+
+    expect(search.calls).to.have.length(2);
+    expect(result.screen).to.equal("manual");
+  });
+
   it("does not write a lookup when the results are not a match, the post is unavailable, or it is a list", async function () {
     const unrelated = scriptedSearch([[place("Diner 24 NYC"), place("Rosemary's East")]]);
     const unrelatedCache = memoryCache();
