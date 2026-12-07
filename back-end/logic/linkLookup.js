@@ -185,6 +185,13 @@ function buildPlaceFields(googlePlace, cityId) {
     name: googlePlace.displayName,
     categoryId: categoryFromPrimaryType(googlePlace.primaryType),
     neighborhood: neighborhoodFrom(googlePlace.addressComponents),
+    addressComponents: (googlePlace.addressComponents || [])
+      .filter((part) => part && (part.longText || part.shortText))
+      .map((part) => ({
+        longText: part.longText || "",
+        shortText: part.shortText || "",
+        types: Array.isArray(part.types) ? part.types : [],
+      })),
   };
   if (googlePlace.location) {
     fields.coordinates = {

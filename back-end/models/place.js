@@ -25,6 +25,15 @@ const coordinatesSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const addressComponentSchema = new mongoose.Schema(
+  {
+    longText: { type: String, default: "" },
+    shortText: { type: String, default: "" },
+    types: { type: [String], default: [] },
+  },
+  { _id: false }
+);
+
 const placeSchema = new mongoose.Schema({
   cityId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -47,6 +56,8 @@ const placeSchema = new mongoose.Schema({
     enum: CATEGORY_IDS,
   },
   neighborhood: { type: String },
+  // Save reads locality and country from here. This is not a formatted address.
+  addressComponents: [addressComponentSchema],
   coordinates: coordinatesSchema,
   // Required only for the 30-day Places cache. Authored pins do not need it.
   coordinatesFetchedAt: {
