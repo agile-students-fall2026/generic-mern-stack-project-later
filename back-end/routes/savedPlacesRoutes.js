@@ -7,7 +7,9 @@
  */
 
 const express = require("express");
-const { getPlaceVotes, castVote } = require("../logic/votes");
+const { body, param } = require("express-validator");
+const validateRequest = require("../middleware/validateRequest");
+const { VOTE_VALUES, getPlaceVotes, castVote } = require("../logic/votes");
 const { prepareLookup, savePlaceToList } = require("../logic/savedPlaces");
 
 const router = express.Router();
@@ -55,29 +57,25 @@ router.post("/saved-places", async (req, res) => {
   }
 });
 
+const savedPlaceIdRule = param("id").isMongoId().withMessage("Send a valid saved place id.");
+
 /** Tally + my vote: { savedPlaceId, canVote, myVote, counts } */
-router.get("/saved-places/:id/votes", (req, res) => {
-  const result = getPlaceVotes(req.params.id);
+router.get("/saved-places/:id/votes", savedPlaceIdRule, validateRequest, async (req, res) => {
+  const result = await getPlaceVotes(req.params.id, req.user.id);
   if (!result) return res.status(404).json({ error: "Saved place not found" });
   res.json(result);
 });
 
-/** Body: { value: "must-go" | "down" | "pass" } */
-router.put("/saved-places/:id/vote", (req, res) => {
-  const value = req.body && req.body.value;
-  const result = castVote(req.params.id, value);
-
-  if (!result.ok && result.reason === "invalid_vote") {
-    return res.status(400).json({ error: "Vote must be must-go, down, or pass." });
+/** Body: { value } where value is one of VOTE_OPTIONS */
+router.put("/saved-places/:id/vote",
+  savedPlaceIdRule,
+  body("value").isIn(VOTE_VALUES).withMessage(`Vote must be one of: ${VOTE_VALUES.join(", ")}.`),
+  validateRequest,
+  async (req, res) => {
+    const { ok, status, error, ...votes } = await castVote(req.params.id, req.body.value, req.user.id);
+    if (!ok) return res.status(status).json({ error });
+    res.json({ ok, ...votes });
   }
-  if (!result.ok && result.reason === "missing_saved_place") {
-    return res.status(404).json({ error: "Saved place not found" });
-  }
-  if (!result.ok && result.reason === "not_member") {
-    return res.status(403).json({ error: result.error });
-  }
-
-  res.json(result);
-});
+);
 
 module.exports = router;
