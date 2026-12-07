@@ -48,7 +48,11 @@ their ranking order.
 
 ## Maps and category filters (#88, #89, #91, #92)
 
-- `PlaceMap` uses Leaflet 1.9.4 to show the shared saved-place coordinates,
+- The city detail map uses Google Maps. Set the team's restricted browser key
+  in `VITE_GOOGLE_MAPS_API_KEY` and its map ID in `VITE_GOOGLE_MAP_ID` in
+  `front-end/.env.local`, then restart Vite. If Maps is unavailable, select a
+  saved place by name to open the same preview.
+- The Map tab still uses Leaflet 1.9.4 to show the shared saved-place coordinates,
   fitting the visible pins into view. Category colors match the filter chips.
   Click a pin (or focus it and press Enter) to open a preview with votes and a
   link to the existing place detail route.
