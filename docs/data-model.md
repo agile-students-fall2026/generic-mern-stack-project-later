@@ -84,7 +84,7 @@ An undirected pair. Friend lists, discovery, and "most saved by friends" all sta
 
 **References:** `userIds` → `users`.
 
-**Indexes:** unique `userIds`. The multikey index also serves "friends of this user".
+**Indexes:** unique `{ "userIds.0": 1, "userIds.1": 1 }`, which works because `userIds` is stored sorted. A unique index on `userIds` itself would apply per element and limit each user to one friend. A non-unique `userIds` index serves "friends of this user".
 
 ## friendRequests
 

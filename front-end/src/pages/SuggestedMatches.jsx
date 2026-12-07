@@ -51,7 +51,7 @@ export default function SuggestedMatches() {
 
   if (!lookup || !cityId) {
     return (
-      <section className="p-4 pb-20">
+      <section className="px-5 py-6 pb-20">
         <p>Start by pasting a link on the Create screen.</p>
         <Link to="/create">Go to Create</Link>
       </section>
@@ -83,14 +83,14 @@ export default function SuggestedMatches() {
     ?? (candidates ?? []).find((row) => row.placeId === selectedPlaceId)?.name
 
   return (
-    <section className="p-4 pb-20">
+    <section className="px-5 py-6 pb-20">
       <BackLink to="/create" className="mb-6" />
 
       <h1 className="mb-4 text-2xl font-bold">Close. Which one is it?</h1>
 
       {keywords.length > 0 && (
         <>
-          <p className="mb-3 text-sm leading-[1.4] text-muted">
+          <p className="mb-3 text-sm leading-snug text-muted">
             We couldn&apos;t pin down one place, but here&apos;s what the post mentioned:
           </p>
           <ul className="mb-4 flex flex-wrap gap-2" aria-label="Words from the post">

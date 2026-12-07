@@ -1,3 +1,4 @@
+import Badge from './Badge.jsx'
 import CategoryTag from './CategoryTag.jsx'
 /**
  * Place preview card used on Place Found and Did you mean rows.
@@ -17,7 +18,9 @@ export default function PlaceConfirmCard({
   const TagRow = (
     <div className="flex flex-wrap gap-2">
       {categoryLabel && <CategoryTag categoryId={categoryId} label={categoryLabel} />}
-      {sourceTag && <span className="rounded-pill bg-subtle px-2.5 py-0.5 text-xs font-medium">{sourceTag}</span>}
+      {sourceTag && (
+        <Badge className="bg-subtle px-2.5 py-0.5 font-medium">{sourceTag}</Badge>
+      )}
     </div>
   )
 
@@ -26,9 +29,8 @@ export default function PlaceConfirmCard({
     return (
       <button
         type="button"
-        className={`flex w-full items-center gap-3 rounded-card bg-surface p-3 text-left shadow-card ${
-          isSelected ? 'border-2 border-brand' : 'border border-border'
-        }`}
+        className={`flex w-full items-center gap-3 rounded-card bg-surface p-3 text-left shadow-card ${isSelected ? 'border-2 border-brand' : 'border border-border'
+          }`}
         onClick={onSelect}
         aria-pressed={isSelected}
       >
@@ -44,9 +46,7 @@ export default function PlaceConfirmCard({
           </span>
         </span>
         {bestMatch && (
-          <span className="rounded-pill bg-peach px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
-            Best match
-          </span>
+          <Badge className="shrink-0 bg-peach px-2.5 py-0.5 font-semibold text-brand-dark!">Best match</Badge>
         )}
       </button>
     )

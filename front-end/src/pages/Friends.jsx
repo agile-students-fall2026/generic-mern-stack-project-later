@@ -1,14 +1,37 @@
 import { useState } from 'react'
 import Avatar from '../components/Avatar'
+import Button from '../components/Button'
 import { useApi } from '../hooks/useApi'
 import { LoadingState, ErrorState } from '../components/LoadState'
-import { getFriends } from '../api/friends'
+import {
+  getFriends,
+  getFriendRequests,
+  sendFriendRequest,
+  respondToFriendRequest,
+  FRIEND_REQUEST_DIRECTION,
+  FRIEND_REQUEST_RESPONSE,
+} from '../api/friends'
 import { searchUsers } from '../api/users'
 import { Link } from 'react-router'
+
+const REQUEST_LABELS = { add: 'Add', requested: 'Requested', accept: 'Accept', decline: 'Decline' }
 
 // "Paris" / "Paris, New York" / "No shared lists yet"
 function sharedCitiesLabel(cities) {
   return cities.length > 0 ? cities.join(', ') : 'No shared lists yet'
+}
+
+// Avatar, name and @username, shared by the request rows and the search rows
+function PersonSummary({ person }) {
+  return (
+    <>
+      <Avatar user={person} size="md" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-semibold">{person.name}</span>
+        <span className="truncate text-sm text-muted">@{person.username}</span>
+      </div>
+    </>
+  )
 }
 
 export default function Friends() {
@@ -28,6 +51,51 @@ export default function Friends() {
     [wanted],
   )
 
+  const requests = useApi(getFriendRequests)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = useState('')
+
+  // One action at a time. `action` returns the message to announce.
+  async function runAction(action) {
+    setBusy(true)
+    setNotice('')
+    setActionError('')
+    try {
+      setNotice(await action())
+    } catch (err) {
+      setActionError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function addFriend(person) {
+    return runAction(async () => {
+      const request = await sendFriendRequest(person.id)
+      const pendingRequest = { id: request.id, direction: FRIEND_REQUEST_DIRECTION.SENT }
+      people.setData((list) => list?.map((item) => (item.id === person.id ? { ...item, pendingRequest } : item)))
+      return `Friend request sent to @${person.username}.`
+    })
+  }
+
+  // Used by the Friend requests section and by Accept on a search result
+  function answerRequest(requestId, person, response) {
+    const accepted = response === FRIEND_REQUEST_RESPONSE.ACCEPT
+    return runAction(async () => {
+      await respondToFriendRequest(requestId, response)
+      requests.setData((list) => list?.filter((item) => item.id !== requestId))
+      // A new friend leaves "Other people"; after a decline they can be added again
+      people.setData((list) => list?.flatMap((item) => {
+        if (item.id !== person.id) return [item]
+        return accepted ? [] : [{ ...item, pendingRequest: null }]
+      }))
+      if (!accepted) return `Declined @${person.username}'s request.`
+      retry() // reload "Your friends" so the new friend shows up
+      return `You and ${person.name} are now friends.`
+    })
+  }
+
   return (
     <section className="flex flex-col gap-6 p-4">
       <h1 className="text-3xl">Friends</h1>
@@ -45,6 +113,42 @@ export default function Friends() {
           className="min-h-11 input-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         />
       </label>
+
+      {/* role="status" / "alert" so screen readers announce what Add, Accept or Decline did */}
+      {notice && <p role="status" className="rounded-card bg-sage px-4 py-3 text-sm text-ink">{notice}</p>}
+      {actionError && <p role="alert" className="rounded-card bg-peach px-4 py-3 text-sm text-ink">{actionError}</p>}
+
+      {requests.error ? (
+        <ErrorState message={requests.error.message} onRetry={requests.retry} />
+      ) : requests.data?.length > 0 && (
+        <section aria-labelledby="friend-requests-heading" className="flex flex-col gap-2">
+          <h2 id="friend-requests-heading" className="text-lg">Friend requests</h2>
+          <ul aria-label="Friend requests" className="divide-y divide-border">
+            {requests.data.map((request) => (
+              <li key={request.id} className="flex items-center gap-2 py-3">
+                <PersonSummary person={request.from} />
+                <Button
+                  aria-label={`${REQUEST_LABELS.accept} @${request.from.username}`}
+                  disabled={busy}
+                  onClick={() => answerRequest(request.id, request.from, FRIEND_REQUEST_RESPONSE.ACCEPT)}
+                  className="shrink-0"
+                >
+                  {REQUEST_LABELS.accept}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-label={`${REQUEST_LABELS.decline} @${request.from.username}`}
+                  disabled={busy}
+                  onClick={() => answerRequest(request.id, request.from, FRIEND_REQUEST_RESPONSE.DECLINE)}
+                  className="shrink-0"
+                >
+                  {REQUEST_LABELS.decline}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="your-friends-heading" className="flex flex-col gap-2">
         <h2 id="your-friends-heading" className="text-lg">Your friends</h2>
@@ -102,11 +206,30 @@ export default function Friends() {
             <ul aria-label="Other people" className="divide-y divide-border">
               {people.data.map((person) => (
                 <li key={person.id} className="flex items-center gap-3 py-3">
-                  <Avatar user={person} size="md" />
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-semibold">{person.name}</span>
-                    <span className="truncate text-sm text-muted">@{person.username}</span>
-                  </div>
+                  <PersonSummary person={person} />
+                  {person.pendingRequest?.direction === FRIEND_REQUEST_DIRECTION.RECEIVED ? (
+                    <Button
+                      aria-label={`${REQUEST_LABELS.accept} @${person.username}`}
+                      disabled={busy}
+                      onClick={() => answerRequest(person.pendingRequest.id, person, FRIEND_REQUEST_RESPONSE.ACCEPT)}
+                      className="shrink-0"
+                    >
+                      {REQUEST_LABELS.accept}
+                    </Button>
+                  ) : person.pendingRequest ? (
+                    <Button variant="secondary" disabled className="shrink-0">
+                      {REQUEST_LABELS.requested}
+                    </Button>
+                  ) : (
+                    <Button
+                      aria-label={`${REQUEST_LABELS.add} @${person.username}`}
+                      disabled={busy}
+                      onClick={() => addFriend(person)}
+                      className="shrink-0"
+                    >
+                      {REQUEST_LABELS.add}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

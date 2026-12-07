@@ -22,7 +22,7 @@ const validateRequest = require("../middleware/validateRequest");
 const { currentUserId } = require("../data/demoData");
 const { getUserProfile, updateCurrentProfile } = require("../logic/profiles");
 
-const { searchNonFriends } = require("../logic/friends");
+const { searchNonFriends } = require("../logic/friendQueries");
 
 const router = express.Router();
 
@@ -47,17 +47,17 @@ router.get(
       }),
     validateRequest,
   ],
-    async (req, res) => {
+  async (req, res) => {
     const wanted = String(req.query.username).trim().toLowerCase();
     const taken = await User.exists({ username: wanted });
     res.json({ available: !taken });
   }
 );
 
-router.get("/users/search", (req, res) => {
+router.get("/users/search", async (req, res) => {
   // Same guard as /friends: Express 5 turns ?q=a&q=b into an array
   const q = typeof req.query.q === "string" ? req.query.q : "";
-  res.json(searchNonFriends(currentUserId, q));
+  res.json(await searchNonFriends(req.user.id, q));
 });
 
 router.get("/users/me", (req, res) => sendProfile(currentUserId, res));

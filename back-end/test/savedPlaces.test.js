@@ -1,33 +1,67 @@
 const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
-const { lists, savedPlaces } = require("../data/demoData");
+const City = require("../models/city");
+const List = require("../models/list");
+const Place = require("../models/place");
+const SavedPlace = require("../models/savedPlace");
+const { insertFixtures } = require("./support/fixtures");
 const { authHeader } = require("./helpers/authHeader");
 
-function savePlace(body) {
-  return request.execute(app).post("/api/saved-places").set(authHeader()).send(body);
-}
+const parisAddress = [
+  { longText: "Paris", types: ["locality", "political"] },
+  { longText: "France", types: ["country", "political"] },
+];
+const nycAddress = [
+  { longText: "New York", types: ["locality", "political"] },
+  { longText: "United States", types: ["country", "political"] },
+];
+
 describe("POST /api/saved-places", function () {
-  it("saves a new place onto the list the user already has", async function () {
-    // p_10 Septime is in Paris. u_1 already has Paris list l_2.
-    const response = await savePlace({ placeId: "p_10" });
+  let me, paris, nyc, parisList, septime, katz, merci, mamiche;
+
+  before(async function () {
+    this.timeout(30000);
+    const seed = await insertFixtures();
+    me = seed.users.find((user) => user.username === "siyona");
+    paris = seed.cities.find((city) => city.name === "Paris");
+    nyc = seed.cities.find((city) => city.name === "New York");
+    parisList = seed.lists.find((list) => list.ownerId.equals(me._id));
+    septime = seed.places.find((place) => place.name === "Septime");
+    katz = seed.places.find((place) => place.name === "Katz's Delicatessen");
+    merci = seed.places.find((place) => place.name === "Merci");
+    mamiche = seed.places.find((place) => place.name === "Mamiche");
+
+    await Place.updateOne({ _id: septime._id }, { addressComponents: parisAddress });
+    await Place.updateOne({ _id: katz._id }, { addressComponents: nycAddress });
+    await Place.updateOne({ _id: merci._id }, { addressComponents: parisAddress });
+  });
+
+  function savePlace(body) {
+    return request.execute(app).post("/api/saved-places").set(authHeader(String(me._id))).send(body);
+  }
+
+  it("saves onto the list the user already has for that city", async function () {
+    const response = await savePlace({ placeId: String(septime._id) });
 
     expect(response.status).to.equal(200);
     expect(response.body).to.include({
       ok: true,
-      placeId: "p_10",
+      placeId: String(septime._id),
       placeName: "Septime",
-      cityId: "c_paris",
+      cityId: String(paris._id),
       cityName: "Paris",
-      listId: "l_2",
+      listId: String(parisList._id),
     });
-    expect(response.body.savedPlaceId).to.be.a("string");
+    const saved = await SavedPlace.findById(response.body.savedPlaceId);
+    expect(saved.listId.equals(parisList._id)).to.equal(true);
+    expect(saved.sourcePlatform).to.equal("TikTok");
   });
 
-  it("creates a city list when the user does not have one yet", async function () {
-    // p_9 Katz's is in New York. u_1 is not on the New York list.
+  it("creates a list when the user has none in that city, and reuses the city", async function () {
+    const before = await List.countDocuments({ cityId: nyc._id, memberIds: me._id });
     const response = await savePlace({
-      placeId: "p_9",
+      placeId: String(katz._id),
       lookup: {
         platform: "TikTok",
         url: "https://www.tiktok.com/@nyceats/video/7301",
@@ -38,37 +72,90 @@ describe("POST /api/saved-places", function () {
     expect(response.status).to.equal(200);
     expect(response.body).to.include({
       ok: true,
-      placeId: "p_9",
+      placeId: String(katz._id),
       placeName: "Katz's Delicatessen",
-      cityId: "c_nyc",
+      cityId: String(nyc._id),
       cityName: "New York",
-      listId: "l_u_1_c_nyc",
     });
+    expect(before).to.equal(0);
 
-    const list = lists.find((item) => item.id === "l_u_1_c_nyc");
-    expect(list.ownerId).to.equal("u_1");
-    expect(list.memberIds).to.deep.equal(["u_1"]);
+    const list = await List.findById(response.body.listId);
+    expect(list.cityId.equals(nyc._id)).to.equal(true);
+    expect(list.ownerId.equals(me._id)).to.equal(true);
+    expect(list.memberIds.map(String)).to.deep.equal([String(me._id)]);
 
-    const saved = savedPlaces.find((item) => item.id === response.body.savedPlaceId);
+    const saved = await SavedPlace.findById(response.body.savedPlaceId);
     expect(saved.sourcePlatform).to.equal("TikTok");
+    expect(saved.sourceUrl).to.equal("https://www.tiktok.com/@nyceats/video/7301");
     expect(saved.thumbnailUrl).to.equal("https://picsum.photos/seed/lk1/600");
   });
 
+  it("treats a NYC borough with no locality as New York", async function () {
+    const place = await Place.create({
+      cityId: paris._id,
+      name: "Ozakaya",
+      categoryId: "food",
+      addressComponents: [
+        { longText: "Brooklyn", types: ["sublocality_level_1", "sublocality"] },
+        { longText: "Kings County", types: ["administrative_area_level_2", "political"] },
+        { longText: "United States", types: ["country", "political"] },
+      ],
+    });
+
+    const response = await savePlace({ placeId: String(place._id) });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.cityId).to.equal(String(nyc._id));
+    expect(response.body.cityName).to.equal("New York");
+    expect(await City.countDocuments({ name: "New York", country: "United States" })).to.equal(1);
+    expect(await City.countDocuments({ name: "Brooklyn" })).to.equal(0);
+    const updated = await Place.findById(place._id);
+    expect(updated.cityId.equals(nyc._id)).to.equal(true);
+  });
+
+  it("creates the city and the list when neither exists yet", async function () {
+    const place = await Place.create({
+      cityId: paris._id,
+      name: "Time Out Market",
+      categoryId: "food",
+      addressComponents: [
+        { longText: "Lisbon", types: ["locality", "political"] },
+        { longText: "Portugal", types: ["country", "political"] },
+      ],
+    });
+
+    const response = await savePlace({ placeId: String(place._id) });
+    const city = await City.findOne({ name: "Lisbon", country: "Portugal" });
+    const list = await List.findById(response.body.listId);
+
+    expect(response.status).to.equal(200);
+    expect(response.body.cityId).to.equal(String(city._id));
+    expect(list.ownerId.equals(me._id)).to.equal(true);
+    expect(list.memberIds.map(String)).to.deep.equal([String(me._id)]);
+  });
+
   it("returns a duplicate flag and does not add the place again", async function () {
-    // p_8 Merci is already saved by u_1 on the Paris list.
-    const before = savedPlaces.length;
-    const response = await savePlace({ placeId: "p_8" });
+    const before = await SavedPlace.countDocuments({ placeId: merci._id });
+    const existing = await SavedPlace.findOne({ placeId: merci._id, listId: parisList._id });
+    const response = await savePlace({ placeId: String(merci._id) });
 
     expect(response.status).to.equal(409);
     expect(response.body).to.deep.equal({
       ok: false,
       reason: "duplicate",
-      savedPlaceId: "sp_8",
-      placeId: "p_8",
+      savedPlaceId: String(existing._id),
+      placeId: String(merci._id),
       duplicate: true,
       error: "This place is already on your list.",
     });
-    expect(savedPlaces.length).to.equal(before);
+    expect(await SavedPlace.countDocuments({ placeId: merci._id })).to.equal(before);
+  });
+
+  it("returns 400 when the address has no locality and country", async function () {
+    const response = await savePlace({ placeId: String(mamiche._id) });
+
+    expect(response.status).to.equal(400);
+    expect(response.body).to.deep.equal({ error: "This place has no city in its address." });
   });
 
   it("returns 404 for an unknown place", async function () {
@@ -79,10 +166,11 @@ describe("POST /api/saved-places", function () {
   });
 
   it("returns 400 when placeId is missing or the lookup is invalid", async function () {
+    const before = await SavedPlace.countDocuments();
     const missing = await savePlace({});
-    const badLookup = await savePlace({ placeId: "p_12", lookup: "TikTok" });
+    const badLookup = await savePlace({ placeId: String(mamiche._id), lookup: "TikTok" });
     const badPlatform = await savePlace({
-      placeId: "p_12",
+      placeId: String(mamiche._id),
       lookup: { platform: "YouTube" },
     });
 
@@ -90,6 +178,6 @@ describe("POST /api/saved-places", function () {
     expect(badLookup.status).to.equal(400);
     expect(badPlatform.status).to.equal(400);
     expect(missing.body.error).to.be.a("string");
-    expect(savedPlaces.some((item) => item.placeId === "p_12")).to.equal(false);
+    expect(await SavedPlace.countDocuments()).to.equal(before);
   });
 });

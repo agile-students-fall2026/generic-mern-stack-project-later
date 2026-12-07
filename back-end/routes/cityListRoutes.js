@@ -1,29 +1,28 @@
 const express = require("express");
-const { currentUserId } = require("../data/demoData");
-const { getUserLists, getCityHeader, getRankedPlaces } = require("../logic/cityLists");
+const { query } = require("express-validator");
+const validateRequest = require("../middleware/validateRequest");
+const { getCityHeaders, getRankedPlaces } = require("../logic/cityListQueries");
 
 const router = express.Router();
 
-router.get("/lists", (req, res) => {
-  res.json(getUserLists(currentUserId).map(getCityHeader).filter(Boolean));
+router.get("/lists", async (req, res) => {
+  res.json(await getCityHeaders(req.user.id));
 });
 
-router.param("cityId", (req, res, next, cityId) => {
-  const list = getUserLists(currentUserId).find((item) => item.cityId === cityId);
-  const header = list && getCityHeader(list);
+router.get("/cities/:cityId", async (req, res) => {
+  const [header] = await getCityHeaders(req.user.id, req.params.cityId);
   if (!header) return res.status(404).json({ error: "City list not found" });
-
-  res.locals.list = list;
-  res.locals.header = header;
-  next();
+  res.json(header);
 });
 
-router.get("/cities/:cityId", (req, res) => {
-  res.json(res.locals.header);
-});
-
-router.get("/cities/:cityId/places", (req, res) => {
-  res.json(getRankedPlaces(res.locals.list, req.query.category));
-});
+router.get("/cities/:cityId/places",
+  query("category").optional().isString().withMessage("Category must be a string."),
+  validateRequest,
+  async (req, res) => {
+    const places = await getRankedPlaces(req.user.id, req.params.cityId, req.query.category);
+    if (!places) return res.status(404).json({ error: "City list not found" });
+    res.json(places);
+  }
+);
 
 module.exports = router;
