@@ -11,6 +11,7 @@
 const express = require("express");
 const { body, query } = require("express-validator");
 const User = require("../models/User");
+const { categories } = require("../data/demoData");
 
 const {
   changePassword,
@@ -22,6 +23,9 @@ const validateRequest = require("../middleware/validateRequest");
 const { getUserProfile, updateProfile } = require("../logic/profiles");
 
 const { searchNonFriends } = require("../logic/friendQueries");
+
+const MAX_PHOTO_LENGTH = 100000; // characters; the JSON body limit is about the same size
+const CATEGORY_IDS = categories.map((category) => category.id);
 
 const router = express.Router();
 
@@ -78,13 +82,24 @@ router.patch(
         if (problem) throw new Error(problem);
         return true;
       }),
-    body("photoUrl").optional().isString().withMessage("Photo URL must be a string."),
+    body("photoUrl")
+      .optional()
+      .isString().withMessage("Photo URL must be a string.").bail()
+      .isLength({ max: MAX_PHOTO_LENGTH }).withMessage("That photo is too large."),
+    body("interests")
+      .optional()
+      .isArray().withMessage("Interests must be a list.").bail()
+      .custom((ids) => ids.every((id) => CATEGORY_IDS.includes(id)))
+      .withMessage("Pick interests from the list."),
+    body("discoverability")
+      .optional()
+      .isIn(User.DISCOVERABILITY).withMessage("Pick who can find you from the list."),
     validateRequest,
   ],
   async (req, res) => {
-    // Only these three fields can change, whatever else the body contains.
-    const { name, username, photoUrl } = req.body ?? {};
-    const result = await updateProfile(req.user.id, { name, username, photoUrl });
+    // Only these fields can change, whatever else the body contains.
+    const { name, username, photoUrl, interests, discoverability } = req.body ?? {};
+    const result = await updateProfile(req.user.id, { name, username, photoUrl, interests, discoverability });
     if (result.error) return res.status(result.status).json({ error: result.error });
     return res.json(result.profile);
   }

@@ -136,6 +136,24 @@ describe("Profile routes", function () {
     }
   });
 
+  it("PATCH /me saves interests and discoverability", async () => {
+    const response = await patchMe({ interests: ["nightlife", "food", "food"], discoverability: "nobody" });
+    expect(response.status).to.equal(200);
+    expect(response.body.interests).to.deep.equal(["Nightlife", "Food"]);
+    const after = await stored();
+    expect(after.interests).to.deep.equal(["nightlife", "food"]);
+    expect(after.settings.discoverability).to.equal("nobody");
+  });
+
+  it("PATCH /me rejects unknown interests, bad discoverability and oversized photos", async () => {
+    const before = await stored();
+    for (const body of [{ interests: ["food", "nope"] }, { interests: "food" },
+      { discoverability: "everybody" }, { photoUrl: "x".repeat(100001) }]) {
+      expect((await patchMe(body)).status).to.equal(400);
+      expect(await stored()).to.deep.equal(before);
+    }
+  });
+
   it("PATCH /me only updates allowed fields on the current user", async () => {
     const before = await stored();
     const response = await patchMe({ id: other, passwordHash: "ignored", email: "x@example.com", name: "Edited Name" });

@@ -37,10 +37,10 @@ async function getUserProfile(userId) {
 }
 
 /**
- * Changes name, username and/or photoUrl of `userId`. The route has already validated the fields.
+ * Changes name, username, photoUrl, interests and/or discoverability of `userId`. The route has already validated the fields.
  * Returns { profile } or { status, error }.
  */
-async function updateProfile(userId, { name, username, photoUrl }) {
+async function updateProfile(userId, { name, username, photoUrl, interests, discoverability }) {
   const user = isId(userId) ? await User.findById(userId) : null;
   if (!user) return { status: 404, error: "User not found." };
 
@@ -52,6 +52,8 @@ async function updateProfile(userId, { name, username, photoUrl }) {
   if (name !== undefined) user.name = name;
   if (username !== undefined) user.username = username; // the schema trims and lowercases it
   if (photoUrl) user.photoUrl = photoUrl; // an empty string keeps the current photo
+  if (interests !== undefined) user.interests = [...new Set(interests)];
+  if (discoverability !== undefined) user.settings.discoverability = discoverability;
 
   try {
     // Everything is saved together, or nothing is.
