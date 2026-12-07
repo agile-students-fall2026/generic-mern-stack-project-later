@@ -4,6 +4,10 @@ const List = require("../models/list");
 const Place = require("../models/place");
 const SavedPlace = require("../models/savedPlace");
 const User = require("../models/User");
+const Vote = require("../models/vote");
+const { emptyTally } = require("./votes");
+// VOTE_OPTIONS lists must-go first; ranked lists sort by it.
+const [MUST_GO] = Vote.VOTE_VALUES;
 const { categories } = require("../data/demoData");
 
 async function getCityHeaders(userId, cityId) {
@@ -45,30 +49,37 @@ async function getRankedPlaces(userId, cityId, categoryId) {
   const placeFilter = { cityId: list.cityId._id };
   if (categoryId) placeFilter.categoryId = categoryId;
 
-  const countVote = (value) => ({ $sum: { $cond: [{ $eq: ["$value", value] }, 1, 0] } });
+  const tallyFields = Object.fromEntries(Vote.VOTE_VALUES.map((value) =>
+    [value, { $sum: { $cond: [{ $eq: ["$value", value] }, 1, 0] } }]));
   const rows = await SavedPlace.aggregate([
     { $match: { listId: list._id } },
-    { $lookup: {
-      from: Place.collection.name, localField: "placeId", foreignField: "_id",
-      pipeline: [{ $match: placeFilter }], as: "place",
-    } },
+    {
+      $lookup: {
+        from: Place.collection.name, localField: "placeId", foreignField: "_id",
+        pipeline: [{ $match: placeFilter }], as: "place",
+      }
+    },
     { $unwind: "$place" },
-    { $lookup: {
-      from: "votes", localField: "_id", foreignField: "savedPlaceId",
-      pipeline: [
-        { $match: { userId: { $in: list.memberIds } } },
-        { $group: { _id: null, "must-go": countVote("must-go"), down: countVote("down"), pass: countVote("pass") } },
-        { $project: { _id: 0 } },
-      ],
-      as: "counts",
-    } },
-    { $project: {
-      _id: 0, savedPlaceId: "$_id", id: "$place._id", cityId: "$place.cityId",
-      name: "$place.name", categoryId: "$place.categoryId", neighborhood: "$place.neighborhood",
-      coordinates: "$place.coordinates", photoUrl: { $ifNull: ["$thumbnailUrl", "$place.photoUrl"] },
-      tally: { $ifNull: [{ $first: "$counts" }, { "must-go": 0, down: 0, pass: 0 }] },
-    } },
-    { $sort: { "tally.must-go": -1, name: 1, savedPlaceId: 1 } },
+    {
+      $lookup: {
+        from: Vote.collection.name, localField: "_id", foreignField: "savedPlaceId",
+        pipeline: [
+          { $match: { userId: { $in: list.memberIds } } },
+          { $group: { _id: null, ...tallyFields } },
+          { $project: { _id: 0 } },
+        ],
+        as: "counts",
+      }
+    },
+    {
+      $project: {
+        _id: 0, savedPlaceId: "$_id", id: "$place._id", cityId: "$place.cityId",
+        name: "$place.name", categoryId: "$place.categoryId", neighborhood: "$place.neighborhood",
+        coordinates: "$place.coordinates", photoUrl: { $ifNull: ["$thumbnailUrl", "$place.photoUrl"] },
+        tally: { $ifNull: [{ $first: "$counts" }, emptyTally()] },
+      }
+    },
+    { $sort: { [`tally.${MUST_GO}`]: -1, name: 1, savedPlaceId: 1 } },
   ]).collation({ locale: "en" });
 
   return rows.map((row) => ({
