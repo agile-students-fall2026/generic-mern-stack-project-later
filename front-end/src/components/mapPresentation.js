@@ -1,4 +1,4 @@
-// Presentation only: place records and category labels come from the mock layer.
+// Shared by map markers and filter chips. The API supplies place and category records.
 export const categoryColors = {
   food: '#b94726',
   shopping: '#6954a3',

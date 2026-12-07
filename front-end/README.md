@@ -46,37 +46,22 @@ Like city headers, this selector assumes one demo list per city.
 `RankedCityList` renders these results in CityPage. Category filtering preserves
 their ranking order.
 
-## Maps and category filters (#88, #89, #91, #92)
+## Maps and category filters
 
-- The city detail map uses Google Maps. Set the team's restricted browser key
-  in `VITE_GOOGLE_MAPS_API_KEY` and its map ID in `VITE_GOOGLE_MAP_ID` in
-  `front-end/.env.local`, then restart Vite. If Maps is unavailable, select a
-  saved place by name to open the same preview.
-- The Map tab still uses Leaflet 1.9.4 to show the shared saved-place coordinates,
-  fitting the visible pins into view. Category colors match the filter chips.
-  Click a pin (or focus it and press Enter) to open a preview with votes and a
-  link to the existing place detail route.
-- CityPage uses `view=map` and `category=food` query parameters. MapTab uses
-  `city=c_paris` and the same category parameter. Reload and browser navigation
-  preserve those choices; invalid categories fall back to All.
-- MapTab includes joined city lists only. The default demo user starts with
-  Paris. Accept the New York invitation at `/invites`, then use the Map tab to
-  try All cities and the city switcher. Demo changes reset on page reload.
-- All place, city, category and vote records come through `mockDataLayer.js`;
-  no backend, API key, geocoding or separate place fixtures are required.
-- Empty filters can be reset. Places without valid coordinates keep a detail
-  link, and tile failures show a retry while pins remain interactive.
+Both city detail and the Map tab use Google Maps advanced markers. Add the team's
+restricted browser key in `VITE_GOOGLE_MAPS_API_KEY` and its map ID in
+`VITE_GOOGLE_MAP_ID` to `front-end/.env.local`, then restart Vite on
+`http://localhost:5173`. Keep the server-side Places key in the backend.
 
-The map background downloads public OpenStreetMap raster tiles, so it needs an
-internet connection. Attribution remains visible on the map. This is for the
-course demo; review the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
-and choose an appropriate provider before a wider deployment. A provider can
-be configured with Vite's `VITE_MAP_TILE_URL` and `VITE_MAP_ATTRIBUTION` variables
-(both are public browser configuration, not secrets).
-
-`Maps.test.jsx` covers marker previews and detail navigation, shared map/list
-filters, city switching, pending invitations, missing coordinates, empty states
-and retry behavior using real Leaflet DOM in JSDOM. Tests do not download tiles.
+- Open a city's Map view to see its saved places. Marker colors match the
+  category filters. Select a pin to see votes and open place details.
+- Open the Map tab to see all joined cities. Switching cities or categories
+  fits the map to the visible pins. The URL preserves the selection.
+- The Later API supplies cities, categories, places and votes. Places without
+  coordinates retain their detail links. If Google Maps fails to load, users
+  can still open previews by selecting a place by name.
+- Google supplies the basemap and its attribution. Frontend tests mock the SDK
+  and exercise marker selection, navigation, filtering and camera changes offline.
 
 ## Vite template notes
 

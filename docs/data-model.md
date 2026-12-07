@@ -32,7 +32,7 @@ Apply it to every model. ObjectId references already serialize as hex strings, s
 
 - The place id is exempt from the caching restriction. Store `googlePlaceId` indefinitely. Google recommends refreshing an id older than 12 months with a Place Details call that asks for the id only. `googlePlaceIdCheckedAt` records that check.
 - Latitude and longitude from the Places API may be cached for 30 consecutive calendar days, then deleted. Store them with `coordinatesFetchedAt`. A read path refreshes or clears coordinates older than 30 days.
-- The same Places section forbids using Places content with a non-Google map. Later's map is Leaflet on OpenStreetMap tiles (`docs/spikes/map-library.md`). Coordinates that came from Places stay off that map. `coordinatesSource: "authored"` is a pin the team or a user supplied and may be drawn on Leaflet. `coordinatesSource: "places"` is the 30-day cache and is not drawn. A place with no usable pin still appears in the list, which the map spike already allows.
+- Both map screens use Google Maps. The API distinguishes team or user coordinates (`coordinatesSource: "authored"`) from cached Google Places coordinates (`coordinatesSource: "places"`). Places without usable coordinates remain accessible in the list.
 - Name, neighborhood, and category are stored as our fields because Edit Place writes them and the user confirms them before a save. Photos on a card come from the social post (`savedPlaces.thumbnailUrl`). Google photos, reviews, and formatted addresses are not stored.
 
 City center coordinates in the seed are written by us for the empty-map state. They are not Places content, so the 30-day rule does not apply to them.
@@ -147,7 +147,7 @@ A place the app can show, whether or not a list has saved it. Place detail, edit
 
 **Indexes:** unique sparse `googlePlaceId`. Index `cityId` for search-in-city.
 
-A Places response contributes `googlePlaceId` immediately. It contributes coordinates only with `coordinatesSource: "places"` and `coordinatesFetchedAt`. Those coordinates are deleted or replaced once they are 30 days old, and they are not sent to the Leaflet map. `name` and `neighborhood` are the values the user confirmed or edited.
+A Places response contributes `googlePlaceId` immediately. It contributes coordinates only with `coordinatesSource: "places"` and `coordinatesFetchedAt`. Those coordinates are deleted or replaced once they are 30 days old, under the cache policy above. `name` and `neighborhood` are the values the user confirmed or edited.
 
 ## lists
 

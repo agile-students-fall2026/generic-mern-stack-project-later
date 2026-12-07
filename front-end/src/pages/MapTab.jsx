@@ -1,6 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
-import LeafletCanvas from '../components/LeafletCanvas'
 import PlaceMap from '../components/PlaceMap'
 import CategoryFilter from '../components/CategoryFilter'
 import { LoadingState } from '../components/LoadState'
@@ -42,6 +41,7 @@ export default function MapTab() {
   const category = categories.some(({ id }) => id === params.get('category')) ? params.get('category') : 'all'
   const cityPlaces = selected ? data.places.filter((place) => place.cityId === selected.id) : data.places
   const places = filterPlacesByCategory(cityPlaces, category)
+  const center = selected?.coordinates ?? (cities.length === 1 ? cities[0].coordinates : undefined)
   const query = '?view=list' + (category !== 'all' ? '&category=' + encodeURIComponent(category) : '')
   return <section>
     <header className="px-5 pt-6">
@@ -55,7 +55,7 @@ export default function MapTab() {
     </header>
     <CategoryFilter categories={categories} value={category} onChange={(value) => change('category', value)} />
     <div className="m-5">
-      <PlaceMap Canvas={LeafletCanvas} places={places} center={(selected ?? cities[0]).coordinates} label={selected?.name ?? 'All your cities'} />
+      <PlaceMap places={places} center={center} label={selected?.name ?? 'All your cities'} />
       {selected && <Link className="inline-flex min-h-11 items-center font-semibold text-brand-dark" to={'/city/' + encodeURIComponent(selected.id) + query}>Open {selected.name} list →</Link>}
       {category !== 'all' && places.length === 0 && <Button variant="secondary" onClick={() => change('category', 'all')}>Show all categories</Button>}
     </div>

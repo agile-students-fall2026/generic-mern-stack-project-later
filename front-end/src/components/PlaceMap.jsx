@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import GoogleMapCanvas from './GoogleMapCanvas'
 import { hasValidCoordinates } from './mapPresentation'
 
-export default function PlaceMap({ places, center, label, Canvas = GoogleMapCanvas }) {
+export default function PlaceMap({ places, center, label }) {
   const previewRef = useRef(null)
   const [selectedId, setSelectedId] = useState(null)
   const selected = places.find((place) => place.id === selectedId)
@@ -17,7 +17,7 @@ export default function PlaceMap({ places, center, label, Canvas = GoogleMapCanv
   return (
     <div className="w-full min-w-0">
       <p className="mb-2.5 text-xs text-[var(--color-muted)]">Select a pin to preview a place. Use + / − to zoom.</p>
-      <Canvas places={places} center={center} label={label} onSelect={setSelectedId} />
+      <GoogleMapCanvas places={places} center={center} label={label} onSelect={setSelectedId} />
       {places.length === 0 && <p className="mt-3 mb-[14px] p-4 bg-[var(--color-subtle)] rounded-xl text-sm leading-[1.6]">No places to show on this map.</p>}
       {unlocated.length > 0 && (
         <div className="mt-3 p-4 bg-[var(--color-subtle)] rounded-xl text-sm leading-[1.6]">
