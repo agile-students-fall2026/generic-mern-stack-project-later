@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CityPage from './CityPage'
 import CityHeader from '../components/CityHeader'
-import * as mockDataLayer from '../data/mockDataLayer'
+import { cityHeader, placeCategories, rankedPlaces } from '../test/cityFixtures'
 import * as cityApi from '../api/cityLists'
 import * as configApi from '../api/config'
 
@@ -22,12 +22,12 @@ function renderCity(path = '/city/c_nyc') {
 
 beforeEach(() => {
   vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => {
-    const city = mockDataLayer.getCityHeaders().find((item) => item.id === id)
+    const city = cityHeader(id)
     if (!city) throw Object.assign(new Error('City list not found'), { status: 404 })
     return city
   })
-  vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => mockDataLayer.getRankedCityPlaces(id))
-  vi.spyOn(configApi, 'getConfig').mockResolvedValue({ categories: mockDataLayer.getPlaceCategories() })
+  vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => rankedPlaces(id))
+  vi.spyOn(configApi, 'getConfig').mockResolvedValue({ categories: placeCategories })
 })
 
 describe('Ranked city list', () => {
@@ -73,7 +73,7 @@ describe('Ranked city list', () => {
   })
 
   it('offers the add-place flow when the city has no saved places', async () => {
-    vi.spyOn(mockDataLayer, 'getRankedCityPlaces').mockReturnValue([])
+    cityApi.getCityPlaces.mockResolvedValue([])
     const router = renderCity()
     await screen.findByRole('heading', { name: 'No places saved yet' })
     expect(screen.queryByRole('list', { name: 'Places ranked by must-go votes' })).toBeNull()
@@ -151,7 +151,7 @@ describe('City page header', () => {
       resolveFirst = () => {
         signal?.removeEventListener('abort', onAbort)
         if (signal?.aborted) return
-        resolve(mockDataLayer.getCityHeaders().find((city) => city.id === cityId))
+        resolve(cityHeader(cityId))
       }
     }))
     const router = renderCity()

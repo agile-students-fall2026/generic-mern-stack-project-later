@@ -3,7 +3,7 @@ import AvatarStack from './AvatarStack.jsx'
 
 /**
  * home screen card for one city list (#79).
- * expects a city header from mockDataLayer: { id, name, placeCount, members }.
+ * expects a city list from the API: { id, name, placeCount, members }.
  * tapping the card opens that city's page.
  */
 export default function CityListCard({ city }) {

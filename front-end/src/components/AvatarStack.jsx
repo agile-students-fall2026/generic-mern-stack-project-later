@@ -31,7 +31,7 @@ function Avatar({ member }) {
 
 /**
  * Overlapping member photos with a "+N" bubble for anyone past `max`.
- * members: [{ id, name, photoUrl }], the same shape mockDataLayer returns for city members.
+ * members: [{ id, name, photoUrl }], the city-list member shape.
  */
 export default function AvatarStack({ members = [], max = 3 }) {
   const shown = members.slice(0, max)

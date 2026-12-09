@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import Avatar from '../components/Avatar'
-import { currentUserId } from '../data/demoData'
 import { sendListInvites } from '../api/listMembers'
 import { useApi } from '../hooks/useApi'
 import { LoadingState, ErrorState } from '../components/LoadState'
 import { getFriend } from '../api/friends'
 import { getConfig } from '../api/config'
+import { getMyProfile } from '../api/users'
 import BackLink from '../components/BackLink'
 import Button from '../components/Button'
 
@@ -25,9 +25,13 @@ function firstName(fullName) {
 
 export default function FriendProfile() {
   const { userId } = useParams()
+  const me = useApi(getMyProfile)
   // The server 404s on your own id, so skip the request and redirect below
-  const isSelf = userId === currentUserId
-  const profile = useApi((options) => (isSelf ? Promise.resolve(null) : getFriend(userId, options)), [userId])
+  const isSelf = me.data?.id === userId
+  const profile = useApi(
+    (options) => (me.data && !isSelf ? getFriend(userId, options) : Promise.resolve(null)),
+    [userId, me.data?.id],
+  )
   const config = useApi(getConfig) // vote labels
   const [pickerOpen, setPickerOpen] = useState(false)
   // Successful invitations sent on this visit.
@@ -38,7 +42,9 @@ export default function FriendProfile() {
 
   if (isSelf) return <Navigate to="/profile" replace />
 
-  if (profile.loading || config.loading) return <LoadingState message="Loading profile…" />
+  if (me.loading || profile.loading || config.loading) return <LoadingState message="Loading profile…" />
+
+  if (me.error) return <ErrorState message={me.error.message} onRetry={me.retry} />
 
   if (profile.error?.status === 404) {
     return (

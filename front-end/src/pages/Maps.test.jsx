@@ -7,7 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import CityPage from './CityPage'
 import MapTab from './MapTab'
 import PlaceMap from '../components/PlaceMap'
-import * as data from '../data/mockDataLayer'
+import { cityHeader, cityHeaders, joinedCityHeaders, placeCategories, rankedPlaces } from '../test/cityFixtures'
 import * as cityApi from '../api/cityLists'
 import * as configApi from '../api/config'
 import { setToken, clearToken } from '../api/token'
@@ -15,10 +15,10 @@ import { setToken, clearToken } from '../api/token'
 
 beforeEach(() => {
   setToken('test-token')
-  vi.spyOn(cityApi, 'getMyCityLists').mockImplementation(async () => data.getUserCityHeaders('u_1'))
-  vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => data.getCityHeaders().find((city) => city.id === id))
-  vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => data.getRankedCityPlaces(id))
-  vi.spyOn(configApi, 'getConfig').mockResolvedValue({ categories: data.getPlaceCategories() })
+  vi.spyOn(cityApi, 'getMyCityLists').mockImplementation(async () => joinedCityHeaders)
+  vi.spyOn(cityApi, 'getCityList').mockImplementation(async (id) => cityHeader(id))
+  vi.spyOn(cityApi, 'getCityPlaces').mockImplementation(async (id) => rankedPlaces(id))
+  vi.spyOn(configApi, 'getConfig').mockResolvedValue({ categories: placeCategories })
   // Leaflet needs a viewport size; JSDOM has no layout engine.
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(320)
@@ -46,7 +46,7 @@ describe('City map and category integration', () => {
   it('uses the configured map ID and a clickable, category-colored marker at the saved location', async () => {
     renderMap('/city/c_paris?view=map')
     const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
-    const merci = data.getRankedCityPlaces('c_paris').find((place) => place.name === 'Merci')
+    const merci = rankedPlaces('c_paris').find((place) => place.name === 'Merci')
     expect(pin.closest('[data-map-id]').dataset.mapId).toBe('test-map-id')
     expect(JSON.parse(pin.dataset.position)).toEqual(merci.coordinates)
     expect(pin.querySelector('[data-pin-color]').dataset.pinColor).toBe(categoryColors.shopping)
@@ -105,7 +105,7 @@ describe('City map and category integration', () => {
   })
 
   it('handles missing coordinates without losing access to place details', async () => {
-    const missing = { ...data.getRankedCityPlaces('c_paris')[0], coordinates: { lat: NaN, lng: 300 } }
+    const missing = { ...rankedPlaces('c_paris')[0], coordinates: { lat: NaN, lng: 300 } }
     renderMap('/map', <PlaceMap places={[missing]} center={{ lat: 48.85, lng: 2.35 }} label="Paris" />)
     expect(screen.queryAllByRole('button', { name: / — / })).toHaveLength(0)
     expect(screen.getByText('1 place has no map location yet:')).toBeTruthy()
@@ -133,7 +133,7 @@ describe('Map tab', () => {
   })
 
   it('switches among joined cities and all cities while preserving the category', async () => {
-    cityApi.getMyCityLists.mockResolvedValue(data.getCityHeaders())
+    cityApi.getMyCityLists.mockResolvedValue(cityHeaders)
     const router = renderMap('/map')
     const select = await screen.findByRole('combobox', { name: 'City' })
     expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
@@ -162,7 +162,7 @@ describe('Map tab', () => {
     cityApi.getMyCityLists.mockRejectedValue(new Error('offline'))
     renderMap('/map')
     await screen.findByRole('heading', { name: 'We couldn’t load your cities' })
-    cityApi.getMyCityLists.mockResolvedValue(data.getCityHeaders())
+    cityApi.getMyCityLists.mockResolvedValue(cityHeaders)
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     await screen.findByRole('combobox', { name: 'City' })
   })

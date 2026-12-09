@@ -29,7 +29,7 @@ function validateCategory(categoryId, categories) {
 export default function EditPlace() {
   const { placeId } = useParams()
   const placeRequest = useApi((options) => getPlace(placeId, options), [placeId])
-  // Categories come from the server (GET /api/config), not demoData
+  // Categories come from the server (GET /api/config)
   const config = useApi(getConfig)
 
   if (placeRequest.loading || config.loading) return <LoadingState message="Loading place…" />

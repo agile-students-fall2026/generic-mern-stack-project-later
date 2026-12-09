@@ -10,6 +10,7 @@ it('waits for the invite API, shows a failure honestly, and retains success afte
   const json = (value, status = 200) => new Response(JSON.stringify(value), { status })
   const server = vi.fn(async (url, options) => {
     const path = new URL(url).pathname
+    if (path === '/api/users/me') return json({ id: 'u_1', name: 'Siyona Goel' })
     if (path === '/api/config') return json({ voteOptions: [] })
     if (path === '/api/friends/u_3') return json({
       friend: { id: 'u_3', name: 'John Logan', username: 'john', photoUrl: null },

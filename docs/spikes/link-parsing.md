@@ -4,9 +4,11 @@ Owner: `ij2298-oss` (Inoo). Updated: 2026-11-03.
 
 **Status: frontend recommendation ready for peer review.** Sprint 1 uses the shared mock data to demonstrate finding, choosing, and saving a place. It does not require a backend, live caption retrieval, an LLM, or a places API. This recommendation and the offline rule experiment are the completed scope of this PR; the original #32 API-evaluation checklist is not complete and the issue should remain open.
 
+The front-end mock layer (`front-end/src/data/mockDataLayer.js`) and `front-end/src/data/demoData.js` have since been removed. Create, Identifying, SuggestedMatches, and SearchPlace call the API through `front-end/src/api/createFlow.js`. `lookupLink` posts to `/api/links/lookup`. The tables below are the original sprint-1 handoff.
+
 ## Sprint 1 decision
 
-Use the existing `lookupLinkByUrl()` function in `front-end/src/data/mockDataLayer.js` and the `linkLookups` / `places` fixtures in `demoData.js`. Keep the synthetic caption-extraction experiment below as research only; do not import it into the app or use its output to invent map coordinates.
+Sprint 1 used `lookupLinkByUrl()` in `front-end/src/data/mockDataLayer.js` and the `linkLookups` / `places` fixtures in `demoData.js`. Keep the synthetic caption-extraction experiment below as research only; do not import it into the app or use its output to invent map coordinates.
 
 The front-end can demonstrate all three outcomes now using those shared fixtures. Provider selection and real-caption samples are **not blockers for the Sprint 1 UI**. No new application dataset, server, API key, or network request is needed for this flow.
 
@@ -24,7 +26,7 @@ Checked against `origin/master` at `7da45e6` on 2026-11-03. The outer lookup sta
 
 `lookupLinkByUrl()` trims the string and performs an exact fixture-URL comparison. It does not fetch, extract, or verify a real post. Do not treat outer `status: 'ok'` as a successful place match without inspecting `lookup.status`.
 
-`Identifying`, `SuggestedMatches`, and `SearchPlace` are still placeholders on the checked `master`. The table is a handoff for those screens, not a claim that their UI is already implemented. Page code should read UI-shaped results through `mockDataLayer.js`; any necessary place/search accessor belongs there rather than duplicating fixtures in a page. This PR does not implement or take over those pages.
+`Identifying`, `SuggestedMatches`, and `SearchPlace` were still placeholders on the checked `master`. The table is a handoff from that review, not a claim that their UI was already implemented. Those screens now read through `front-end/src/api/createFlow.js`. This PR does not implement or take over those pages.
 
 ### Demo cases using the team's existing fixtures
 
