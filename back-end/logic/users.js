@@ -1,11 +1,12 @@
 /**
  * Account logic for the signed-in user.
  *
- * Changing a password only edits the users array in memory, so a server
- * restart puts the demo password ("password123") back.
+ * Changing a password checks the bcrypt hash in the database and saves the new one.
  */
 
 const { users, currentUserId } = require("../data/demoData");
+const mongoose = require("mongoose");
+const User = require("../models/User");
 
 /** Same rules as the front-end password fields. Returns "" when it's fine. */
 function validateNewPassword(password) {
@@ -17,21 +18,23 @@ function validateNewPassword(password) {
 
 /**
  * Change the current user's password.
- *
- * { ok: true }
- * { ok: false, reason: "missing_user" }
- * { ok: false, reason: "wrong_password" }
- * { ok: false, reason: "invalid", error }
- *
  * The route turns each reason into an HTTP status code.
  */
-function changePassword({ currentPassword, newPassword, userId = currentUserId }) {
-  const user = users.find((item) => item.id === userId);
+/**
+ * { ok: true }
+ * { ok: false, reason: "missing_user" | "wrong_password" | "invalid", error? }
+ */
+async function changePassword({ userId, currentPassword, newPassword }) {
+  // Tokens for old demo users carry ids like "u_1", which aren't database ids
+  if (!mongoose.isValidObjectId(userId)) {
+    return { ok: false, reason: "missing_user" };
+  }
+  const user = await User.findById(userId).select("+passwordHash");
   if (!user) {
     return { ok: false, reason: "missing_user" };
   }
 
-  if (user.password !== currentPassword) {
+  if (!(await user.checkPassword(currentPassword))) {
     return { ok: false, reason: "wrong_password" };
   }
 
@@ -39,12 +42,12 @@ function changePassword({ currentPassword, newPassword, userId = currentUserId }
   if (problem) {
     return { ok: false, reason: "invalid", error: problem };
   }
-
   if (newPassword === currentPassword) {
     return { ok: false, reason: "invalid", error: "Pick a password you haven't used here before." };
   }
 
-  user.password = newPassword;
+  user.password = newPassword; // the model hashes it into passwordHash on save
+  await user.save();
   return { ok: true };
 }
 
