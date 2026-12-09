@@ -152,12 +152,15 @@ export default function PlaceDetail() {
             </p>
           </section>
         )}
-        <Link
-          to={`/place/${place.id}/edit`}
-          className="mt-6 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
-        >
-          Something wrong? Correct this place
-        </Link>
+        {/* Only people on a list with this place saved can edit it */}
+        {place.canEdit && (
+          <Link
+            to={`/place/${place.id}/edit`}
+            className="mt-6 inline-block text-sm font-semibold text-brand hover:text-brand-dark"
+          >
+            Something wrong? Correct this place
+          </Link>
+        )}
       </div>
     </article>
   )

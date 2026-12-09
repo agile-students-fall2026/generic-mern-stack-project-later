@@ -8,8 +8,7 @@ const { authHeader } = require("./helpers/authHeader");
 const { testDb } = require("./support/databaseHooks");
 const { insertFixtures } = require("./support/fixtures");
 
-// Every collection the fixtures fill. The test database only empties itself between
-// test files, so this file clears them around each test.
+// The test database only empties between files, so clear the fixture collections around each test
 const FIXTURE_COLLECTIONS = [
   "users", "friendships", "friendRequests", "cities", "places", "lists",
   "listInvites", "savedPlaces", "votes", "visits", "linkLookups",
@@ -18,21 +17,21 @@ async function clearFixtures() {
   for (const name of FIXTURE_COLLECTIONS) await testDb().collection(name).deleteMany({});
 }
 
-// These run against the later-test database (see MONGODB_URI_TEST in back-end/.env).
 describe("Place routes", function () {
   this.timeout(30000);
 
   let docs;
   let me; // u_1
 
-  // The seed gives every fixture a fresh ObjectId, so look each one up by its fixture id
+  // Fixtures get fresh ObjectIds, so look them up by fixture id
   const rowOf = (collection, fixtureId) =>
     docs[collection][demoData[collection].findIndex((row) => row.id === fixtureId)];
   const idOf = (collection, fixtureId) => rowOf(collection, fixtureId)._id;
 
   const getPlace = (id) => request.execute(app).get(`/api/places/${id}`).set(authHeader(String(me)));
-  const patchPlace = (id, body) =>
-    request.execute(app).patch(`/api/places/${id}`).set(authHeader(String(me))).send(body);
+  const patchPlace = (id, body, userId = me) =>
+    request.execute(app).patch(`/api/places/${id}`).set(authHeader(String(userId))).send(body);
+  const goodEdit = { name: "Hacked", categoryId: "food", neighborhood: "Anywhere" };
 
   beforeEach(async function () {
     await clearFixtures();
@@ -72,6 +71,14 @@ describe("Place routes", function () {
       expect(response.body.name).to.equal(rowOf("places", "p_12").name);
     });
 
+    it("says canEdit only for a member of a list that has the place saved", async function () {
+      // p_6 is saved on the Paris list (u_1 is a member); p_1 is saved on the New York list
+      // (u_1 is not); p_12 is saved nowhere.
+      expect((await getPlace(idOf("places", "p_6"))).body.canEdit).to.equal(true);
+      expect((await getPlace(idOf("places", "p_1"))).body.canEdit).to.equal(false);
+      expect((await getPlace(idOf("places", "p_12"))).body.canEdit).to.equal(false);
+    });
+
     it("returns 404 for an unknown place or an id that isn't a real id", async function () {
       for (const id of [String(new mongoose.Types.ObjectId()), "p_missing"]) {
         const response = await getPlace(id);
@@ -104,7 +111,7 @@ describe("Place routes", function () {
         neighborhood: "10th",
       });
 
-      // Read it straight from the database, so a server restart can't undo it
+      // Read it from the database, not the response
       const stored = await Place.findById(id);
       expect(stored.name).to.equal("Du Pain");
       expect(stored.categoryId).to.equal("shopping");
@@ -131,6 +138,35 @@ describe("Place routes", function () {
       const after = await Place.findById(id);
       expect(after.name).to.equal(before.name);
       expect(after.categoryId).to.equal(before.categoryId);
+    });
+
+    it("returns 403 and changes nothing for a user on none of the lists that saved the place", async function () {
+      const id = idOf("places", "p_1"); // New York list only, and u_1 isn't on it
+      const before = await Place.findById(id);
+      const response = await patchPlace(id, goodEdit);
+
+      expect(response.status).to.equal(403);
+      expect(response.body.error).to.be.a("string");
+      const after = await Place.findById(id);
+      expect(after.name).to.equal(before.name);
+      expect(after.categoryId).to.equal(before.categoryId);
+      expect(after.neighborhood).to.equal(before.neighborhood);
+    });
+
+    it("returns 403 for a place nobody has saved", async function () {
+      const id = idOf("places", "p_12");
+      const before = await Place.findById(id);
+      expect((await patchPlace(id, goodEdit)).status).to.equal(403);
+      expect((await Place.findById(id)).name).to.equal(before.name);
+    });
+
+    it("checks access before the fields, and lets a member of the other list edit its own place", async function () {
+      // An outsider with a bad body still gets 403, not 400
+      expect((await patchPlace(idOf("places", "p_1"), {})).status).to.equal(403);
+      // u_3 owns the New York list, so p_1 is theirs to edit
+      const response = await patchPlace(idOf("places", "p_1"), goodEdit, idOf("users", "u_3"));
+      expect(response.status).to.equal(200);
+      expect(response.body).to.include({ name: "Hacked", canEdit: true });
     });
 
     it("returns 404 for an unknown place", async function () {
