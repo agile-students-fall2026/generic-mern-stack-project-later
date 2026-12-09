@@ -35,7 +35,29 @@ git clone https://github.com/agile-students-fall2026/generic-mern-stack-project-
 cd generic-mern-stack-project-later
 ```
 
-### 2. Start the backend
+### 2. Set up the database (MongoDB Atlas)
+
+The backend stores its data in MongoDB Atlas. Ask a teammate to add you to the
+Atlas project and give you your own database username and password. Never
+commit these.
+
+**Shortcut:** the team shares the real `.env` values in the team messenger.
+Ask for them there and paste them into `back-end/.env` and `front-end/.env`
+(created in the steps below) instead of generating your own. Never post them
+anywhere public or commit them.
+
+1. In Atlas, click **Connect** on the cluster, choose **Drivers**, and copy
+   the connection string. It looks like
+   `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/`.
+2. Put your username and password into the string. If the password has special
+   characters such as `@` or `#`, URL-encode them.
+3. Add the database name after the host. Use `later` for development and
+   `later-test` for tests, for example
+   `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/later`.
+4. In Atlas, open **Network Access** and make sure your current IP address is
+   allowed. If the backend says the connection failed, this is the usual cause.
+
+### 3. Start the backend
 
 From the repository root, run:
 
@@ -43,13 +65,34 @@ From the repository root, run:
 cd back-end
 npm install
 cp .env.example .env
+```
+
+Open `back-end/.env` and fill in the values:
+
+`back-end/.env` keys:
+
+| Variable | What to put |
+| --- | --- |
+| `PORT` | Leave as `3000`. |
+| `MONGODB_URI` | Your connection string ending in `/later`. |
+| `MONGODB_URI_TEST` | Your connection string ending in `/later-test`. The tests refuse to run on any other database. |
+| `JWT_SECRET` | Any long random string, for example the output of `openssl rand -hex 32`. |
+| `JWT_EXPIRES_IN` | Leave as `1h`. |
+| `GOOGLE_PLACES_API_KEY` | See [Google setup](#google-setup). Optional for most work. |
+
+Fill the `later` database with demo data (this replaces what is in it), then
+start the server:
+
+```bash
+npm run seed
 npm run dev
 ```
 
 Leave this terminal running. Open <http://localhost:3000/api/config> to verify
-that the backend returns JSON. The example configuration uses port 3000.
+that the backend returns JSON. The seeded demo users all have the password
+`password123`, for example the username `siyona`.
 
-### 3. Start the frontend
+### 4. Start the frontend
 
 Open a second terminal at the repository root and run:
 
@@ -64,12 +107,22 @@ Open the **Local** URL printed by Vite. Keep both servers running while you
 use the app. If you change the backend port, update `VITE_API_URL` in
 `front-end/.env` to match and restart the frontend.
 
+`front-end/.env` keys (all public, so no secrets):
+
+| Variable | What to put |
+| --- | --- |
+| `VITE_API_URL` | Leave as `http://localhost:3000`. |
+| `VITE_GOOGLE_MAPS_API_KEY` | See [Google setup](#google-setup). |
+| `VITE_GOOGLE_MAP_ID` | See [Google setup](#google-setup). |
+| `VITE_MAP_TILE_URL` | Optional. Leave empty to use OpenStreetMap. |
+| `VITE_MAP_ATTRIBUTION` | Optional. Leave empty unless you set a tile URL. |
+
 Copy each environment example once during setup. Share private configuration
 values directly with teammates and keep real `.env` files out of Git.
 Variables prefixed with `VITE_` are visible in the browser, so use them
 only for public configuration.
 
-### 4. Run backend tests and coverage
+### 5. Run backend tests and coverage
 
 In another terminal at the repository root, run:
 
@@ -81,7 +134,7 @@ npm run coverage
 
 The coverage command runs the tests and prints a coverage summary.
 
-### 5. Build the frontend
+### 6. Build the frontend
 
 From the repository root, run:
 
@@ -91,3 +144,36 @@ npm run build
 ```
 
 Vite writes the production build to `front-end/dist/`.
+
+## Google setup
+
+Google keys are optional. Without them the app still runs, but place search
+and the map are limited.
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/), create
+   or pick a project, and turn on billing for it (Google requires this even for
+   the free tier). Ask a teammate for the shared project if we have one.
+2. Open **APIs & Services > Library** and enable **Places API (New)** and
+   **Maps JavaScript API**.
+3. Open **APIs & Services > Credentials**, click **Create credentials > API
+   key**, and create two keys. Restrict each one: the Places key to
+   **Places API (New)**, and the Maps key to **Maps JavaScript API** and to
+   `http://localhost:5173/*` (use the port Vite prints).
+4. Open **Google Maps Platform > Map Management** and create a **Map ID**
+   (map type: JavaScript, vector).
+5. Fill in the values:
+
+| File | Variable | Value |
+| --- | --- | --- |
+| `back-end/.env` | `GOOGLE_PLACES_API_KEY` | The Places key. Without it, looking up a place from a link returns a 503 error and 3 `createFlow` tests fail. |
+| `front-end/.env` | `VITE_GOOGLE_MAPS_API_KEY` | The Maps key. This is visible in the browser, so restrict it as in step 3. |
+| `front-end/.env` | `VITE_GOOGLE_MAP_ID` | The Map ID. Without the key or ID the map shows "The map is unavailable" and a plain list of places. |
+
+Restart both servers after editing a `.env` file.
+
+## Troubleshooting
+
+- **`MONGODB_URI is missing`**: `back-end/.env` does not exist or the value is empty.
+- **`MongoDB connection failed`**: check the username and password, and that your IP is allowed in Atlas **Network Access**.
+- **`mocha: command not found`**: run `npm install` in `back-end`.
+- **`MONGODB_URI_TEST must select later-test`**: the test connection string must end in `/later-test`.
