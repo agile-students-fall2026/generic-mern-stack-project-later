@@ -77,7 +77,7 @@ export default function Create() {
         Drop the link.
       </h1>
       <p className="mb-6 leading-[1.4]">
-        Paste a link from TikTok or Instagram. We find the place and pin it to the right city.
+        Paste a link from TikTok. We find the place and pin it to the right city.
       </p>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div className="flex items-center rounded-input border border-border bg-surface pr-1">
