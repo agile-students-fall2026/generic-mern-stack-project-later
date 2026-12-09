@@ -26,6 +26,8 @@ function handleExpiredSession() {
     window.location.assign('/login')
   }
 }
+// A 401 from these means "wrong password", not "session expired"
+const NO_SESSION_REDIRECT = ['/api/users/me/password']
 
 async function request(path, { method = 'GET', body, signal } = {}) {
     const headers = {}
@@ -54,9 +56,14 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   // back-end sends errors as { error: "..." }
     if (!response.ok) {
     // A 401 from a login/signup attempt means "wrong password", not "session expired"
-    if (response.status === 401 && !path.startsWith('/api/auth/')) {
+    if (
+      response.status === 401 &&
+      !path.startsWith('/api/auth/') &&
+      !NO_SESSION_REDIRECT.includes(path)
+    ) {
       handleExpiredSession()
     }
+
     throw new ApiError(data?.error || `Request failed (${response.status})`, response.status)
   }
   return data

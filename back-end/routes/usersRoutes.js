@@ -4,8 +4,6 @@
  *
  * Body: { currentPassword: "password123", newPassword: "newpass123" }
  *
- * There is no user id in the URL or the body. "me" is always the demo
- * current user (u_1) until real login exists.
  */
 
 const express = require("express");
@@ -86,10 +84,14 @@ router.patch(
       .withMessage("Enter a new password."),
     validateRequest,
   ],
-  (req, res) => {
+    async (req, res) => {
     const { currentPassword, newPassword } = req.body;
 
-    const result = changePassword({ currentPassword, newPassword });
+    const result = await changePassword({
+      userId: req.user.id,
+      currentPassword,
+      newPassword,
+    });
 
     if (!result.ok && result.reason === "missing_user") {
       return res.status(404).json({ error: "We could not find your account." });
