@@ -41,10 +41,12 @@ The backend stores its data in MongoDB Atlas. Ask a teammate to add you to the
 Atlas project and give you your own database username and password. Never
 commit these.
 
-**Shortcut:** the team shares the real `.env` values in the team messenger.
-Ask for them there and paste them into `back-end/.env` and `front-end/.env`
-(created in the steps below) instead of generating your own. Never post them
-anywhere public or commit them.
+**Which values to use:** the team shares one real `.env` in the team messenger
+(cluster address, `JWT_SECRET`, Google keys). Paste those into `back-end/.env`
+and `front-end/.env` (created in the steps below). The one thing that is yours
+alone is your Atlas database username and password: put them into
+`MONGODB_URI` and `MONGODB_URI_TEST` in place of the shared ones. Never post
+these anywhere public or commit them.
 
 1. In Atlas, click **Connect** on the cluster, choose **Drivers**, and copy
    the connection string. It looks like
@@ -77,11 +79,11 @@ Open `back-end/.env` and fill in the values:
 | `MONGODB_URI` | Your connection string ending in `/later`. |
 | `MONGODB_URI_TEST` | Your connection string ending in `/later-test`. The tests refuse to run on any other database. |
 | `JWT_SECRET` | Any long random string, for example the output of `openssl rand -hex 32`. |
-| `JWT_EXPIRES_IN` | Leave as `1h`. |
+| `JWT_EXPIRES_IN` | Leave as `30d`, the team default. A login lasts 30 days. |
 | `GOOGLE_PLACES_API_KEY` | See [Google setup](#google-setup). Optional for most work. |
 
-Fill the `later` database with demo data (this replaces what is in it), then
-start the server:
+Fill the `later` database with demo data, then start the server. **Seeding
+replaces everything in the shared `later` database, so tell your team first.**
 
 ```bash
 npm run seed
@@ -176,4 +178,5 @@ Restart both servers after editing a `.env` file.
 - **`MONGODB_URI is missing`**: `back-end/.env` does not exist or the value is empty.
 - **`MongoDB connection failed`**: check the username and password, and that your IP is allowed in Atlas **Network Access**.
 - **`mocha: command not found`**: run `npm install` in `back-end`.
+- **`Another Mocha run is using later-test. Retry after it finishes.`**: only one person can run `npm test` at a time because everyone shares the test database. Wait for the other run to finish and try again. If it still says this after 5 minutes, the other run crashed and the lock has expired on its own, so run it again.
 - **`MONGODB_URI_TEST must select later-test`**: the test connection string must end in `/later-test`.
