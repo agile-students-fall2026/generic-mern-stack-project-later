@@ -16,7 +16,7 @@ Later helps friends turn places they discover online into places they actually v
 - [Inoo Jung](https://github.com/ij2298-oss)
 
 ## How the Project Came to be
-As NYU students, we get the opportunity to study away in different countries for some semesters. In order to make the best of it, we often send our friends links to places we are dying to go to. However, even after sending each other all these suggestions, we always end up at our regular spot, completely forgetting about the place we wanted to go to, and then complaining that we do the same thing every time. We have reels saved from months ago about the thrift store in NYC that we mutually agreed was a must-go when we landed, but it's week 5 of classes and we've barely left Manhattan. And it's way too many taps to open Google Maps, type the name of the place, drop a pin and save it, especially when we're in the mood of doomscrolling. So the tiktoks pile up in the chat and nothing happens. The place never gets saved anywhere you'd actually look again, and even if it does get saved, nobody knows when to go, or if we should go at all.<br>
+As NYU students, we get the opportunity to study away in different countries for some semesters. In order to make the best of it, we often send our friends links to places we are dying to go to. However, even after sending each other all these suggestions, we always end up at our regular spot, completely forgetting about the place we wanted to go to, and then complaining that we do the same thing every time. We have reels saved from months ago about the thrift store in NYC that we mutually agreed was a must-go when we landed, but it's week 5 of classes and we've barely left Manhattan. And it's way too many taps to open Google Maps, type the name of the place, drop a pin and save it, especially when we're in the mood of doomscrolling. So the tiktoks pile up in the chat and nothing happens. The place never gets saved anywhere you'd actually look again, and even if it does get saved, nobody knows when to go, or if we should go at all.
 
 This barrier led to the birth of Later.
 
@@ -24,7 +24,7 @@ This barrier led to the birth of Later.
 
 ## Run Later locally
 
-Install Git and Node.js 26.5.1 with npm.<br> You also need a GitHub
+Install Git and Node.js 26.5.1 with npm. You also need a GitHub
 account with read access to this repository. Check your installed tools with
 `git --version`, `node --version`, and `npm --version`.
 
