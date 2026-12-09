@@ -11,6 +11,7 @@
 const express = require("express");
 const { body, query } = require("express-validator");
 const User = require("../models/User");
+const { categories } = require("../data/demoData");
 
 const {
   changePassword,
@@ -19,15 +20,17 @@ const {
 
 const validateRequest = require("../middleware/validateRequest");
 
-const { currentUserId } = require("../data/demoData");
-const { getUserProfile, updateCurrentProfile } = require("../logic/profiles");
+const { getUserProfile, updateProfile } = require("../logic/profiles");
 
 const { searchNonFriends } = require("../logic/friendQueries");
 
+const MAX_PHOTO_LENGTH = 100000; // characters; the JSON body limit is about the same size
+const CATEGORY_IDS = categories.map((category) => category.id);
+
 const router = express.Router();
 
-function sendProfile(userId, res) {
-  const profile = getUserProfile(userId);
+async function sendProfile(userId, res) {
+  const profile = await getUserProfile(userId);
   if (!profile) return res.status(404).json({ error: "User not found." });
   return res.json(profile);
 }
@@ -60,14 +63,47 @@ router.get("/users/search", async (req, res) => {
   res.json(await searchNonFriends(req.user.id, q));
 });
 
-router.get("/users/me", (req, res) => sendProfile(currentUserId, res));
+router.get("/users/me", (req, res) => sendProfile(req.user.id, res));
 router.get("/users/:id", (req, res) => sendProfile(req.params.id, res));
 
-router.patch("/users/me", (req, res) => {
-  const result = updateCurrentProfile(req.body);
-  if (result.error) return res.status(result.status).json({ error: result.error });
-  return res.json(result.profile);
-});
+router.patch(
+  "/users/me",
+  [
+    body("name")
+      .optional()
+      .isString().withMessage("Enter a name.").bail()
+      .trim()
+      .notEmpty().withMessage("Enter a name."),
+    body("username")
+      .optional()
+      .isString().withMessage("Enter a username.").bail()
+      .custom((value) => {
+        const problem = validateUsername(value);
+        if (problem) throw new Error(problem);
+        return true;
+      }),
+    body("photoUrl")
+      .optional()
+      .isString().withMessage("Photo URL must be a string.").bail()
+      .isLength({ max: MAX_PHOTO_LENGTH }).withMessage("That photo is too large."),
+    body("interests")
+      .optional()
+      .isArray().withMessage("Interests must be a list.").bail()
+      .custom((ids) => ids.every((id) => CATEGORY_IDS.includes(id)))
+      .withMessage("Pick interests from the list."),
+    body("discoverability")
+      .optional()
+      .isIn(User.DISCOVERABILITY).withMessage("Pick who can find you from the list."),
+    validateRequest,
+  ],
+  async (req, res) => {
+    // Only these fields can change, whatever else the body contains.
+    const { name, username, photoUrl, interests, discoverability } = req.body ?? {};
+    const result = await updateProfile(req.user.id, { name, username, photoUrl, interests, discoverability });
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    return res.json(result.profile);
+  }
+);
 
 router.patch(
   "/users/me/password",

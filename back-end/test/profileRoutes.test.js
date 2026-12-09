@@ -1,119 +1,168 @@
 const { expect } = require("chai");
 const { request } = require("chai-http");
 const app = require("../app");
-const {
-  categories, cities, currentUserId, lists, savedPlaces, users, visits,
-} = require("../data/demoData");
+const demoData = require("../data/demoData");
+const User = require("../models/User");
 const { authHeader } = require("./helpers/authHeader");
+const { testDb } = require("./support/databaseHooks");
+const { insertFixtures } = require("./support/fixtures");
 
-const get = (path) => request.execute(app).get(path).set(authHeader());
-const patchMe = (body) => request.execute(app).patch("/api/users/me").set(authHeader()).send(body);
+const { categories, savedPlaces, visits } = demoData;
 
+// The test database only empties itself between test files, so this file clears the
+// collections the fixtures fill around each test.
+const FIXTURE_COLLECTIONS = [
+  "users", "friendships", "friendRequests", "cities", "places", "lists",
+  "listInvites", "savedPlaces", "votes", "visits", "linkLookups",
+];
+async function clearFixtures() {
+  for (const name of FIXTURE_COLLECTIONS) await testDb().collection(name).deleteMany({});
+}
+
+// These run against the later-test database (see MONGODB_URI_TEST in back-end/.env).
 describe("Profile routes", function () {
-  const me = users.find((user) => user.id === currentUserId);
-  const other = users.find((user) => user.id !== currentUserId);
-  let original;
+  this.timeout(30000);
 
-  beforeEach(function () {
-    original = { ...me };
+  let docs;
+  let me; // u_1, the signed-in user
+  let other; // u_2
+
+  // The seed gives every fixture a fresh ObjectId, so look each one up by its fixture id
+  const idOf = (collection, fixtureId) =>
+    String(docs[collection][demoData[collection].findIndex((row) => row.id === fixtureId)]._id);
+
+  const get = (path, userId = me) => request.execute(app).get(path).set(authHeader(userId));
+  const patchMe = (body) => request.execute(app).patch("/api/users/me").set(authHeader(me)).send(body);
+  const stored = () => User.findById(me).lean();
+
+  beforeEach(async () => {
+    await clearFixtures();
+    docs = await insertFixtures();
+    me = idOf("users", "u_1");
+    other = idOf("users", "u_2");
   });
 
-  afterEach(function () {
-    Object.assign(me, original);
-  });
+  afterEach(clearFixtures);
 
-  it("GET /me returns the demo user's profile, interest labels, stats, and cities", async function () {
+  it("GET /me returns the signed-in user's profile, interest labels, stats, and cities", async () => {
+    const meFixture = demoData.users.find((user) => user.id === "u_1");
     const response = await get("/api/users/me");
-    const myLists = lists.filter((list) => list.memberIds.includes(me.id));
 
     expect(response.status).to.equal(200);
     expect(response.body).to.deep.equal({
-      id: "u_1",
-      name: me.name,
-      username: me.username,
-      photoUrl: me.photoUrl,
-      interests: me.interests
+      id: me,
+      name: meFixture.name,
+      username: meFixture.username,
+      photoUrl: meFixture.photoUrl,
+      interests: meFixture.interests
         .map((id) => categories.find((category) => category.id === id)?.label)
         .filter(Boolean),
       stats: {
-        placesSaved: savedPlaces.filter((saved) => saved.savedBy === me.id).length,
-        cityLists: myLists.length,
-        placesVisited: visits.filter((visit) => visit.userId === me.id).length,
+        placesSaved: savedPlaces.filter((saved) => saved.savedBy === "u_1").length,
+        cityLists: 1,
+        placesVisited: visits.filter((visit) => visit.userId === "u_1").length,
       },
-      cities: myLists.map((list) => ({
-        id: list.cityId,
-        name: cities.find((city) => city.id === list.cityId).name,
-        placeCount: savedPlaces.filter((saved) => saved.listId === list.id).length,
-      })),
+      cities: [{
+        id: idOf("cities", "c_paris"),
+        name: "Paris",
+        placeCount: savedPlaces.filter((saved) => saved.listId === "l_2").length,
+      }],
     });
   });
 
-  it("GET /:id returns the requested user's public profile", async function () {
-    const response = await get(`/api/users/${other.id}`);
+  it("GET /me describes whoever is signed in, not a fixed demo user", async () => {
+    const response = await get("/api/users/me", other);
+    expect(response.status).to.equal(200);
+    expect(response.body.id).to.equal(other);
+    expect(response.body.username).to.equal("samantha");
+  });
+
+  it("GET /:id returns the requested user's public profile", async () => {
+    const response = await get(`/api/users/${other}`);
     expect(response.status).to.equal(200);
     expect(response.body).to.have.all.keys(
       "id", "name", "username", "photoUrl", "interests", "stats", "cities"
     );
-    expect(response.body).to.include({ id: other.id, username: other.username });
+    expect(response.body).to.include({ id: other, username: "samantha" });
   });
 
-  it("GET /:id returns 404 for an unknown user", async function () {
-    expect((await get("/api/users/no-such-user")).status).to.equal(404);
-  });
-
-  it("PATCH /me updates all three fields and returns the saved profile", async function () {
-    const photoUrl = "https://example.com/photo.jpg";
-    const response = await patchMe({
-      name: "  New Name  ",
-      username: "  updated_157  ",
-      photoUrl,
-    });
-
-    expect(response.status).to.equal(200);
-    expect(response.body).to.include({
-      id: me.id, name: "New Name", username: "updated_157", photoUrl,
-    });
-    expect((await get("/api/users/me")).body).to.deep.equal(response.body);
-  });
-
-  it("PATCH /me allows a single field and keeps omitted fields", async function () {
-    const response = await patchMe({ name: "Updated Name" });
-    expect(response.status).to.equal(200);
-    expect(response.body).to.include({
-      name: "Updated Name", username: original.username, photoUrl: original.photoUrl,
-    });
-  });
-
-  it("PATCH /me allows the user's own handle and preserves an empty photo", async function () {
-    const response = await patchMe({ username: original.username.toUpperCase(), photoUrl: "" });
-    expect(response.status).to.equal(200);
-    expect(response.body.username).to.equal(original.username.toUpperCase());
-    expect(response.body.photoUrl).to.equal(original.photoUrl);
-  });
-
-  it("PATCH /me returns 409 for a taken username and applies no partial edit", async function () {
-    const response = await patchMe({
-      name: "Should stay unchanged",
-      username: `  ${other.username.toUpperCase()}  `,
-    });
-    expect(response.status).to.equal(409);
-    expect(response.body.error).to.equal("That username is taken.");
-    expect(me).to.deep.equal(original);
-  });
-
-  it("PATCH /me rejects invalid fields before applying changes", async function () {
-    for (const body of [{ name: " " }, { username: 42 }, { name: "New", photoUrl: false }]) {
-      const response = await patchMe(body);
-      expect(response.status).to.equal(400);
-      expect(me).to.deep.equal(original);
+  it("GET /:id returns 404 for an unknown or malformed user id", async () => {
+    for (const id of ["no-such-user", "000000000000000000000000"]) {
+      expect((await get(`/api/users/${id}`)).status).to.equal(404);
     }
   });
 
-  it("PATCH /me only updates allowed fields on the current user", async function () {
-    const response = await patchMe({ id: other.id, password: "ignored", name: "Edited Name" });
+  it("PATCH /me updates all three fields, saves them, and returns the saved profile", async () => {
+    const photoUrl = "https://example.com/photo.jpg";
+    const response = await patchMe({ name: "  New Name  ", username: "  Updated_157  ", photoUrl });
+
     expect(response.status).to.equal(200);
-    expect(response.body).to.include({ id: original.id, name: "Edited Name" });
-    expect(me.password).to.equal(original.password);
+    expect(response.body).to.include({ id: me, name: "New Name", username: "updated_157", photoUrl });
+    expect((await get("/api/users/me")).body).to.deep.equal(response.body);
+    expect(await stored()).to.include({ name: "New Name", username: "updated_157", photoUrl });
+  });
+
+  it("PATCH /me allows a single field and keeps omitted fields", async () => {
+    const before = await stored();
+    const response = await patchMe({ name: "Updated Name" });
+    expect(response.status).to.equal(200);
+    expect(response.body).to.include({
+      name: "Updated Name", username: before.username, photoUrl: before.photoUrl,
+    });
+  });
+
+  it("PATCH /me allows the user's own handle and preserves an empty photo", async () => {
+    const before = await stored();
+    const response = await patchMe({ username: before.username.toUpperCase(), photoUrl: "" });
+    expect(response.status).to.equal(200);
+    expect(response.body.username).to.equal(before.username);
+    expect(response.body.photoUrl).to.equal(before.photoUrl);
+  });
+
+  it("PATCH /me returns 409 for a taken username and applies no partial edit", async () => {
+    const before = await stored();
+    const response = await patchMe({ name: "Should stay unchanged", username: "  SAMANTHA  " });
+    expect(response.status).to.equal(409);
+    expect(response.body.error).to.equal("That username is taken.");
+    expect(await stored()).to.deep.equal(before);
+  });
+
+  it("PATCH /me rejects invalid fields before applying changes", async () => {
+    const before = await stored();
+    for (const body of [{ name: " " }, { username: 42 }, { username: "no spaces" },
+      { username: "ab" }, { name: "New", photoUrl: false }]) {
+      expect((await patchMe(body)).status).to.equal(400);
+      expect(await stored()).to.deep.equal(before);
+    }
+  });
+
+  it("PATCH /me saves interests and discoverability", async () => {
+    const response = await patchMe({ interests: ["nightlife", "food", "food"], discoverability: "nobody" });
+    expect(response.status).to.equal(200);
+    expect(response.body.interests).to.deep.equal(["Nightlife", "Food"]);
+    const after = await stored();
+    expect(after.interests).to.deep.equal(["nightlife", "food"]);
+    expect(after.settings.discoverability).to.equal("nobody");
+  });
+
+  it("PATCH /me rejects unknown interests, bad discoverability and oversized photos", async () => {
+    const before = await stored();
+    for (const body of [{ interests: ["food", "nope"] }, { interests: "food" },
+      { discoverability: "everybody" }, { photoUrl: "x".repeat(100001) }]) {
+      expect((await patchMe(body)).status).to.equal(400);
+      expect(await stored()).to.deep.equal(before);
+    }
+  });
+
+  it("PATCH /me only updates allowed fields on the current user", async () => {
+    const before = await stored();
+    const response = await patchMe({ id: other, passwordHash: "ignored", email: "x@example.com", name: "Edited Name" });
+    expect(response.status).to.equal(200);
+    expect(response.body).to.include({ id: me, name: "Edited Name" });
     expect(response.body).not.to.have.property("password");
+    expect(response.body).not.to.have.property("passwordHash");
+    const after = await User.findById(me).select("+passwordHash").lean();
+    expect(after.email).to.equal(before.email);
+    expect(after.passwordHash).not.to.equal("ignored");
   });
 });
