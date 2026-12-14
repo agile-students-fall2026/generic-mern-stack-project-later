@@ -3,8 +3,8 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { categoryColors, hasValidCoordinates } from './mapPresentation'
 
-const tileUrl = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const tileAttribution = import.meta.env.VITE_MAP_ATTRIBUTION
+const tileUrl = (window.__RUNTIME_CONFIG__?.mapTileUrl ?? import.meta.env.VITE_MAP_TILE_URL) || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const tileAttribution = (window.__RUNTIME_CONFIG__?.mapAttribution ?? import.meta.env.VITE_MAP_ATTRIBUTION)
   || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 export default function LeafletCanvas({ places, center, label, onSelect }) {

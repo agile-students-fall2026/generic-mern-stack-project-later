@@ -2,9 +2,9 @@
 // pages shouldn't call fetch directly, add a function in api/<area>.js instead
 import { getToken, clearToken } from './token.js'
 const FALLBACK_URL = 'http://localhost:3000'
-const BASE_URL = import.meta.env.VITE_API_URL || FALLBACK_URL
+const BASE_URL = window.__RUNTIME_CONFIG__?.apiBase ?? (import.meta.env.VITE_API_URL || FALLBACK_URL)
 
-if (!import.meta.env.VITE_API_URL && import.meta.env.MODE !== 'test') {
+if (!window.__RUNTIME_CONFIG__ && !import.meta.env.VITE_API_URL && import.meta.env.MODE !== 'test') {
   console.warn(`VITE_API_URL is not set. Using ${FALLBACK_URL}. Copy front-end/.env.example to front-end/.env.`)
 }
 

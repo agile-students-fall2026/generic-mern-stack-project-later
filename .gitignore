@@ -41,6 +41,7 @@ Thumbs.db
 
 # Lock file so we don't bloat the git log stats
 package-lock.json
+!/front-end/package-lock.json
 
 # Logs
 logs
