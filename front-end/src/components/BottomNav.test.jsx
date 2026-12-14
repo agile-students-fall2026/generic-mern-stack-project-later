@@ -38,7 +38,7 @@ describe('Bottom nav', () => {
     renderNav('/friends')
     const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page')
     expect(current).toHaveLength(1)
-    expect(current[0].textContent).toBe('Friends')
+    expect(current[0].textContent).toBe('Broken')
     expect(current[0].className).toContain('text-brand')
     expect(screen.getByRole('link', { name: 'Map' }).className).not.toContain('text-brand')
   })
