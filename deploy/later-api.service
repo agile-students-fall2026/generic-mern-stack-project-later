@@ -1,0 +1,19 @@
+[Unit]
+Description=Later Express API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=later
+WorkingDirectory=/srv/later/back-end
+Environment=NODE_ENV=production
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
