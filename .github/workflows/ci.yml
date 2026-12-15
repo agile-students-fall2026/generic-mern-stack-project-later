@@ -52,3 +52,26 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  deploy:
+    needs: [back-end, front-end]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      # The Droplet only lets this key run its deploy script.
+      - name: Update the Droplet
+        env:
+          DROPLET_HOST: ${{ secrets.DROPLET_HOST }}
+          DROPLET_KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+          DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DROPLET_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          (umask 077; printf '%s\n' "$DROPLET_SSH_KEY" > ~/.ssh/deploy_key)
+          ssh -T -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 "later@$DROPLET_HOST"
+      - name: Check the live site
+        run: curl -fsS --retry 5 --retry-all-errors "http://${{ secrets.DROPLET_HOST }}/api/config" > /dev/null
