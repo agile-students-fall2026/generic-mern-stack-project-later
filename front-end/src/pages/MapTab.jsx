@@ -15,7 +15,7 @@ export default function MapTab() {
     const [cities, config] = await Promise.all([getMyCityLists(options), getConfig(options)])
     const places = (await Promise.all(cities.map((city) => getCityPlaces(city.id, options)))).flat()
     return { cities, places, categories: config.categories }
-  })
+  }, [], 15000)
   function change(name, value) {
     setParams((previous) => {
       const next = new URLSearchParams(previous)
@@ -27,7 +27,7 @@ export default function MapTab() {
   if (loading) return <LoadingState message="Loading your map…" />
   if (error) return <section className="px-5 py-10 text-center">
     <h1 className="text-2xl">We couldn’t load your cities</h1>
-    <p className="mt-2 text-sm text-muted" role="alert">{error.message}</p>
+    <p className="mt-2 text-sm text-muted" role="alert">{error.status === 0 ? 'Check your connection and try again.' : error.message}</p>
     <Button className="mt-4" onClick={retry}>Try again</Button>
   </section>
   const { cities, categories } = data

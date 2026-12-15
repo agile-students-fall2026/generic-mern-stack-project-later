@@ -18,7 +18,7 @@ export default function CityPage() {
       getCityList(cityId, options), getCityPlaces(cityId, options), getConfig(options),
     ])
     return { city, places, categories: config.categories }
-  }, [cityId])
+  }, [cityId], 15000)
   const view = params.get('view') === 'map' ? 'map' : 'list'
   function change(name, value) {
     setParams((previous) => {
@@ -30,10 +30,11 @@ export default function CityPage() {
   }
   if (loading) return <LoadingState message="Loading city…" />
   if (error) {
+    const message = error.status === 0 ? 'Check your connection and try again.' : error.message
     const missing = error.status === 404
     return <section className="px-5 py-8 leading-relaxed text-muted">
       <h1 className="mb-3 text-2xl font-semibold text-ink">{missing ? 'City not found' : 'We couldn’t load this city'}</h1>
-      <p role={missing ? undefined : 'alert'}>{missing ? 'This city list is unavailable.' : error.message}</p>
+      <p role={missing ? undefined : 'alert'}>{missing ? 'This city list is unavailable.' : message}</p>
       {!missing && <Button className="mt-5" onClick={retry}>Try again</Button>}
       <Link className="mt-5 block underline" to="/">Back to your lists</Link>
     </section>

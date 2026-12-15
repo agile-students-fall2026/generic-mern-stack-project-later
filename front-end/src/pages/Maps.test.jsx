@@ -37,12 +37,22 @@ function renderMap(path, element) {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   clearToken()
   cleanup()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 describe('City map and category integration', () => {
+  it('uses the map configuration supplied at container startup', async () => {
+    vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '')
+    vi.stubGlobal('__RUNTIME_CONFIG__', { googleMapsApiKey: 'runtime-key', googleMapId: 'runtime-id' })
+    renderMap('/city/c_paris?view=map')
+    const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
+    expect(pin.closest('[data-map-id]').dataset.mapId).toBe('runtime-id')
+  })
+
   it('uses the configured map ID and a clickable, category-colored marker at the saved location', async () => {
     renderMap('/city/c_paris?view=map')
     const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
@@ -110,6 +120,30 @@ describe('City map and category integration', () => {
     expect(screen.queryAllByRole('button', { name: / — / })).toHaveLength(0)
     expect(screen.getByText('1 place has no map location yet:')).toBeTruthy()
     expect(screen.getByRole('link', { name: missing.name }).getAttribute('href')).toBe(`/place/${missing.id}`)
+  })
+
+  it('lets users preview places when the Maps SDK stalls', async () => {
+    vi.useFakeTimers()
+    sdk.status = 'LOADING'
+    renderMap('/map', <PlaceMap places={rankedPlaces('c_paris')} label="Paris" />)
+    expect(screen.getByText('Loading map…')).toBeTruthy()
+    await act(() => vi.advanceTimersByTimeAsync(15000))
+    fireEvent.click(screen.getByRole('button', { name: 'Merci' }))
+    expect(screen.getByRole('region', { name: 'Selected place' })).toBeTruthy()
+  })
+
+  it.each(['/map', '/city/c_paris', '/city/c_paris?view=map'])('recovers from a stalled request on %s', async (path) => {
+    vi.useFakeTimers()
+    configApi.getConfig.mockImplementation(() => new Promise(() => {}))
+    renderMap(path)
+    const { signal } = configApi.getConfig.mock.lastCall[0]
+    await act(() => vi.advanceTimersByTimeAsync(15000))
+    expect(signal.aborted).toBe(true)
+    expect(screen.getByRole('alert').textContent).toContain('Loading took too long')
+    vi.useRealTimers()
+    configApi.getConfig.mockResolvedValue({ categories: placeCategories })
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await screen.findByRole('heading', { name: path === '/map' ? 'Your map' : 'Paris' })
   })
 
   it.each(['FAILED', 'AUTH_FAILURE', 'missing map ID'])('keeps places accessible when the map cannot load (%s)', async (failure) => {
