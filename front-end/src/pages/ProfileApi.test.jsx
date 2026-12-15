@@ -70,3 +70,11 @@ it('uploads a persistent image data URL instead of the local preview URL', async
   expect(JSON.parse(fetch.mock.calls[1][1].body).photoUrl).toMatch(/^data:image\/png;base64,/)
   expect(revoke).toHaveBeenCalledWith('blob:preview')
 })
+
+it('shows an error with Try again when Edit profile cannot load', async () => {
+  fetch.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(json(profile))
+  openPage()
+  expect((await screen.findByRole('alert')).textContent).toContain("Can't reach the server")
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByLabelText('Name')).toBeTruthy()
+})
