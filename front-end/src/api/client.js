@@ -21,7 +21,7 @@ export class ApiError extends Error {
 }
 
 // Pages where a 401 is expected, so we shouldn't bounce the user to /login
-const AUTH_PAGES = ['/login', '/signup', '/forgot-password', '/reset-password']
+const AUTH_PAGES = ['/login', '/signup']
 
 function handleExpiredSession() {
   clearToken()

@@ -14,8 +14,6 @@ const PUBLIC_ROUTES = [
   ["GET", "/users/username-available"],
   // Used by people who aren't (or are no longer) logged in:
   ["POST", "/auth/logout"],
-  ["POST", "/auth/forgot-password"],
-  ["POST", "/auth/reset-password"],
 ];
 
 function isPublic(req) {

@@ -98,10 +98,9 @@ describe("requireAuth middleware", function () {
       expect(response.status).to.equal(400);
     });
 
-    it("logout, forgot-password and reset-password", async function () {
+    it("logout", async function () {
       expect((await call("post", "/api/auth/logout")).status).to.equal(200);
-      expect((await call("post", "/api/auth/forgot-password")).status).to.equal(400);
-      expect((await call("post", "/api/auth/reset-password")).status).to.equal(400);
+      
     });
   });
 });

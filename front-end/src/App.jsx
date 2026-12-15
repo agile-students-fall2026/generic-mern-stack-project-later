@@ -5,7 +5,6 @@ import RequireAuth from './components/RequireAuth'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ChooseUsername from './pages/ChooseUsername'
-import ForgotPassword from './pages/ForgotPassword'
 import Home from './pages/Home'
 import MapTab from './pages/MapTab'
 import Create from './pages/Create'
@@ -20,7 +19,6 @@ import Members from './pages/Members'
 import PlaceDetail from './pages/PlaceDetail'
 import EditPlace from './pages/EditPlace'
 import EditProfile from './pages/EditProfile'
-import ChangePassword from './pages/ChangePassword'
 import UpdatePassword from './pages/UpdatePassword'
 import Invites from './pages/Invites'
 import InviteToList from './pages/InviteToList'
@@ -33,8 +31,6 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/username" element={<ChooseUsername />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ChangePassword />} />
 
       {/* with tab bar */}
       <Route element={<RequireAuth />}>

@@ -112,17 +112,6 @@ export default function Login() {
             </p>
         )}
 
-
-        {/* Forgot password */}
-        <div className="-mt-3 flex justify-end">
-          <Link
-            to="/forgot-password"
-            className="text-sm font-semibold text-brand hover:text-brand-dark"
-          >
-            Forgot password?
-          </Link>
-        </div>
-
         {/* Login button */}
         <Button type="submit" className="mt-4 w-full" disabled={submitting}>
           {submitting ? 'Logging in…' : 'Log in'}
