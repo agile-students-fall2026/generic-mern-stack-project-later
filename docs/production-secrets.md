@@ -31,4 +31,3 @@ Anything starting with VITE_ ends up in the browser, so never put a secret there
    so it needs no website entry.
 4. Restart the back-end after editing back-end/.env, and rebuild the
    front-end after editing front-end/.env.
-5. Send the finished .env files to the admins/managers via the messenger.
