@@ -9,7 +9,7 @@ const card = {
   neighborhood: 'Bastille', subtitle: 'Food - Bastille', cityId: 'c_paris', cityName: 'Paris',
   thumbnailUrl: '', duplicate: null, sharingMessage: 'Goes into your Paris list.',
 }
-const lookup = { id: 'lk_2', placeId: 'p_10', platform: 'Instagram' }
+const lookup = { id: 'lk_2', placeId: 'p_10', platform: 'TikTok' }
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 

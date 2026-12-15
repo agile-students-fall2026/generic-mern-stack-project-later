@@ -76,7 +76,7 @@ function prepareLookup(lookup) {
   }
 
   if (platform && !SOURCE_PLATFORMS.includes(platform)) {
-    return { ok: false, error: "Pick TikTok or Instagram." };
+    return { ok: false, error: "Pick TikTok." };
   }
 
   return {

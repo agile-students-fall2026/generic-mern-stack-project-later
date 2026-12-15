@@ -35,7 +35,7 @@ export default function PlaceConfirmCard({
         aria-pressed={isSelected}
       >
         <span className="block size-12 shrink-0 overflow-hidden rounded-input bg-border">
-          <img className="size-full object-cover" src={thumbnailUrl} alt="" />
+          {thumbnailUrl && <img className="size-full object-cover" src={thumbnailUrl} alt="" />}
         </span>
         <span className="flex flex-1 flex-col">
           <span className="mb-1 text-lg font-bold">{name}</span>
@@ -56,7 +56,7 @@ export default function PlaceConfirmCard({
   return (
     <article className="mb-4 overflow-hidden rounded-card bg-surface shadow-card">
       <div className="block h-48 overflow-hidden bg-border">
-        <img className="size-full object-cover" src={thumbnailUrl} alt="" />
+        {thumbnailUrl && <img className="size-full object-cover" src={thumbnailUrl} alt="" />}
       </div>
       <div className="p-3">
         <h2 className="mb-1 text-lg font-bold">{name}</h2>
