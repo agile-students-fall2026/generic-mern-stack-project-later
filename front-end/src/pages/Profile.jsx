@@ -4,6 +4,7 @@ import Avatar from '../components/Avatar'
 import { getMyProfile } from '../api/users'
 import { useApi } from '../hooks/useApi'
 import Button from '../components/Button'
+import { LoadingState, ErrorState } from '../components/LoadState'
 import { logout } from '../api/auth'
 
 // The three little tags under "Your vibe" take turns using these colors
@@ -15,22 +16,10 @@ export default function Profile() {
 
   const [signOutError, setSignOutError] = useState('')
 
-  if (loading) {
-    return <p role="status" className="px-5 py-10 text-center">Loading your profile…</p>
-  }
+  if (loading) return <LoadingState message="Loading your profile…" />
 
   if (error || !profile) {
-    return (
-      <section className="px-5 py-10 text-center">
-        <h1 className="text-2xl font-semibold">We couldn’t load your profile</h1>
-        <p role="alert" className="mt-2 text-sm text-muted">
-          {error?.message || 'Your profile is unavailable.'}
-        </p>
-        <Button variant="secondary" onClick={retry} className="mt-4">
-          Try again
-        </Button>
-      </section>
-    )
+    return <ErrorState message={error?.message || 'Your profile is unavailable.'} onRetry={retry} />
   }
 
   const stats = [
