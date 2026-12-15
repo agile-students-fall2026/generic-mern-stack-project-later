@@ -154,7 +154,6 @@ function sourceFromUrl(url) {
   try {
     const hostname = new URL(url).hostname
     if (hostname === 'tiktok.com' || hostname.endsWith('.tiktok.com')) source.platform = 'TikTok'
-    if (hostname === 'instagram.com' || hostname.endsWith('.instagram.com')) source.platform = 'Instagram'
   } catch {
     // Keep the original text so it can be edited; do not invent a lookup ID.
   }
