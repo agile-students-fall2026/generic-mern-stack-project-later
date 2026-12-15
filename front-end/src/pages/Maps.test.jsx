@@ -40,10 +40,19 @@ afterEach(() => {
   vi.useRealTimers()
   clearToken()
   cleanup()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 describe('City map and category integration', () => {
+  it('uses the map configuration supplied at container startup', async () => {
+    vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '')
+    vi.stubGlobal('__RUNTIME_CONFIG__', { googleMapsApiKey: 'runtime-key', googleMapId: 'runtime-id' })
+    renderMap('/city/c_paris?view=map')
+    const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
+    expect(pin.closest('[data-map-id]').dataset.mapId).toBe('runtime-id')
+  })
+
   it('uses the configured map ID and a clickable, category-colored marker at the saved location', async () => {
     renderMap('/city/c_paris?view=map')
     const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })

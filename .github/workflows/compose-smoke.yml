@@ -1,0 +1,57 @@
+name: Compose smoke test
+
+on:
+  pull_request:
+    paths:
+      - 'compose.yaml'
+      - 'front-end/Dockerfile'
+      - 'back-end/Dockerfile'
+      - '**/.dockerignore'
+      - 'front-end/nginx.conf'
+      - 'front-end/40-write-config.sh'
+      - '.github/workflows/compose-smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start the stack with a disposable database
+        run: |
+          echo 'MONGODB_URI=mongodb://mongo:27017/later-test' > back-end/.env
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> back-end/.env
+          echo 'VITE_GOOGLE_MAP_ID=smoke' > front-end/.env
+          cat > compose.override.yaml <<'YAML'
+          services:
+            mongo:
+              image: mongo:8
+            api:
+              depends_on:
+                mongo:
+                  condition: service_started
+          YAML
+          docker compose up --build --wait --wait-timeout 150
+      - name: Check the app and API through nginx
+        run: |
+          base=http://127.0.0.1
+          curl -fsS --retry 5 --retry-connrefused "$base/" > /tmp/home.html
+          grep -q 'id="root"' /tmp/home.html
+          asset=$(grep -oE '/assets/[^"]+\.js' /tmp/home.html | head -1)
+          curl -fsS "$base$asset" -o /dev/null
+          curl -fsS "$base/city/check" | cmp - /tmp/home.html
+          curl -fsS "$base/config.js" | grep -q '"googleMapId":"smoke"'
+          curl -fsS "$base/api/config" | jq -e '.categories | length > 0'
+          user=$(jq -cn --arg password "Test9!$(openssl rand -hex 8)" \
+            '{username:"smoketest",email:"smoke@example.com",password:$password}')
+          for route in signup login; do
+            curl -fsS --json "$user" "$base/api/auth/$route" | jq -e '.token | length > 0'
+          done
+      - name: Clean up
+        if: always()
+        run: docker compose down -v

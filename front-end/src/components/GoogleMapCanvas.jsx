@@ -64,8 +64,8 @@ function MapContents({ mapId, pins, center, onSelect }) {
 
 export default function GoogleMapCanvas({ places, center, label, onSelect }) {
   const pins = useMemo(() => places.filter((place) => hasValidCoordinates(place.coordinates)), [places])
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-  const mapId = import.meta.env.VITE_GOOGLE_MAP_ID
+  const apiKey = window.__RUNTIME_CONFIG__?.googleMapsApiKey ?? import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+  const mapId = window.__RUNTIME_CONFIG__?.googleMapId ?? import.meta.env.VITE_GOOGLE_MAP_ID
   return <div role="region" aria-label={`${label} places map`}>
     {apiKey && mapId
       ? <APIProvider apiKey={apiKey}>
