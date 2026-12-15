@@ -1,11 +1,9 @@
 /**
  * Auth logic. Signup and login use the Mongoose User model and return a JWT.
- * resetPassword still edits the in-memory demo user until #227 provides req.user.
  * Routes turn each `reason` into an HTTP status code.
  */
 
 const User = require("../models/User");
-const { users, currentUserId } = require("../data/demoData");
 const { validateNewPassword, validateUsername } = require("./users");
 const { signToken } = require("../utils/token");
 
@@ -80,30 +78,5 @@ async function login({ identifier, password }) {
   return { ok: true, user, token: signToken(user) };
 }
 
-/**
- * Forgot-password flow: the user doesn't know their current password.
- * Still in-memory (demo user) until real users are wired in.
- *
- * { ok: true }
- * { ok: false, reason: "missing_user" }
- * { ok: false, reason: "invalid", error }
- */
-function resetPassword({ newPassword, userId = currentUserId }) {
-  const user = users.find((item) => item.id === userId);
-  if (!user) {
-    return { ok: false, reason: "missing_user" };
-  }
 
-  const problem = validateNewPassword(newPassword);
-  if (problem) {
-    return { ok: false, reason: "invalid", error: problem };
-  }
-  if (newPassword === user.password) {
-    return { ok: false, reason: "invalid", error: "Pick a password you haven't used here before." };
-  }
-
-  user.password = newPassword;
-  return { ok: true };
-}
-
-module.exports = { signup, login, resetPassword };
+module.exports = { signup, login};
