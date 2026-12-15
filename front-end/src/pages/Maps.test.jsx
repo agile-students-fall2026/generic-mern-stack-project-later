@@ -2,7 +2,7 @@ import { sdk } from '../test/mockGoogleMaps'
 import { categoryColors } from '../components/mapPresentation'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CityPage from './CityPage'
 import MapTab from './MapTab'
@@ -69,7 +69,9 @@ describe('City map and category integration', () => {
   it('opens a marker preview and follows its detail route under Strict Mode', async () => {
     const router = renderMap('/city/c_paris?view=map')
     const map = await screen.findByRole('region', { name: 'Paris places map' })
-    expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(3)
+    await waitFor(() => {
+      expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(3)
+    })
     fireEvent.click(within(map).getByRole('button', { name: 'Merci — Shopping' }))
     const preview = screen.getByRole('region', { name: 'Selected place' })
     expect(within(preview).getByRole('heading', { name: 'Merci' })).toBeTruthy()
@@ -84,7 +86,9 @@ describe('City map and category integration', () => {
     await screen.findByRole('region', { name: 'Paris places map' })
     fireEvent.click(screen.getByRole('button', { name: 'Food', exact: true }))
     const map = screen.getByRole('region', { name: 'Paris places map' })
-    expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(within(map).getByRole('button', { name: 'Du Pain et des Idées — Food' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'List', exact: true }))
     const list = screen.getByRole('list', { name: 'Places ranked by must-go votes' })
@@ -97,7 +101,9 @@ describe('City map and category integration', () => {
     cleanup()
     renderMap('/city/c_paris?category=shopping&view=map')
     const restored = await screen.findByRole('region', { name: 'Paris places map' })
-    expect(within(restored).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(within(restored).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(within(restored).getByRole('button', { name: 'Merci — Shopping' })).toBeTruthy()
   })
 
@@ -163,18 +169,26 @@ describe('Map tab', () => {
     const select = await screen.findByRole('combobox', { name: 'City' })
     expect(within(select).queryByRole('option', { name: 'New York' })).toBeNull()
     expect(within(select).getByRole('option', { name: 'Paris' })).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(3)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(3)
+    })
   })
 
   it('switches among joined cities and all cities while preserving the category', async () => {
     cityApi.getMyCityLists.mockResolvedValue(cityHeaders)
     const router = renderMap('/map')
     const select = await screen.findByRole('combobox', { name: 'City' })
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
+    })
     fireEvent.change(select, { target: { value: 'c_nyc' } })
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(5)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(5)
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Food', exact: true }))
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(screen.getByRole('button', { name: "Joe's Pizza — Food" })).toBeTruthy()
     fireEvent.change(select, { target: { value: 'c_paris' } })
     expect(screen.getByRole('button', { name: 'Du Pain et des Idées — Food' })).toBeTruthy()
