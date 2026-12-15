@@ -6,6 +6,7 @@ import { getMyProfile, updateMyProfile } from '../api/users'
 import { useApi } from '../hooks/useApi'
 import BackLink from '../components/BackLink'
 import Button from '../components/Button'
+import { LoadingState, ErrorState } from '../components/LoadState'
 
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024
@@ -39,22 +40,10 @@ function readPhoto(file) {
 export default function EditProfile() {
   const { data: profile, loading, error, retry } = useApi(getMyProfile)
 
-  if (loading) {
-    return <p role="status" className="px-5 py-10 text-center">Loading your profile…</p>
-  }
+  if (loading) return <LoadingState message="Loading your profile…" />
 
   if (error || !profile) {
-    return (
-      <section className="px-5 py-10 text-center">
-        <h1 className="text-2xl font-semibold">We couldn’t load your profile</h1>
-        <p role="alert" className="mt-2 text-sm text-muted">
-          {error?.message || 'Your profile is unavailable.'}
-        </p>
-        <Button variant="secondary" className="mt-4" onClick={retry}>
-          Try again
-        </Button>
-      </section>
-    )
+    return <ErrorState message={error?.message || 'Your profile is unavailable.'} onRetry={retry} />
   }
 
   return <EditProfileForm profile={profile} />

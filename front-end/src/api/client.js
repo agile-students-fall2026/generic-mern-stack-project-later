@@ -1,11 +1,14 @@
 // all requests to the back-end go through here
 // pages shouldn't call fetch directly, add a function in api/<area>.js instead
 import { getToken, clearToken } from './token.js'
-const FALLBACK_URL = 'http://localhost:3000'
-const BASE_URL = import.meta.env.VITE_API_URL || FALLBACK_URL
 
-if (!import.meta.env.VITE_API_URL && import.meta.env.MODE !== 'test') {
-  console.warn(`VITE_API_URL is not set. Using ${FALLBACK_URL}. Copy front-end/.env.example to front-end/.env.`)
+// nginx writes window.__RUNTIME_CONFIG__ at startup. An empty apiBase stays on this origin.
+// `npm run dev` sets VITE_API_URL. `npm run build` leaves it empty (.env.production).
+const runtimeBase = window.__RUNTIME_CONFIG__?.apiBase
+const BASE_URL = runtimeBase ?? import.meta.env.VITE_API_URL ?? ''
+
+if (runtimeBase == null && !import.meta.env.VITE_API_URL && import.meta.env.MODE === 'development') {
+  console.warn('VITE_API_URL is not set. Copy front-end/.env.example to front-end/.env.')
 }
 
 // status 0 = couldn't reach the server at all

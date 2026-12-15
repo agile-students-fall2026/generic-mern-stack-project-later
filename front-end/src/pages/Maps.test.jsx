@@ -2,7 +2,7 @@ import { sdk } from '../test/mockGoogleMaps'
 import { categoryColors } from '../components/mapPresentation'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CityPage from './CityPage'
 import MapTab from './MapTab'
@@ -37,12 +37,22 @@ function renderMap(path, element) {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   clearToken()
   cleanup()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 describe('City map and category integration', () => {
+  it('uses the map configuration supplied at container startup', async () => {
+    vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', '')
+    vi.stubGlobal('__RUNTIME_CONFIG__', { googleMapsApiKey: 'runtime-key', googleMapId: 'runtime-id' })
+    renderMap('/city/c_paris?view=map')
+    const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
+    expect(pin.closest('[data-map-id]').dataset.mapId).toBe('runtime-id')
+  })
+
   it('uses the configured map ID and a clickable, category-colored marker at the saved location', async () => {
     renderMap('/city/c_paris?view=map')
     const pin = await screen.findByRole('button', { name: 'Merci — Shopping' })
@@ -59,7 +69,9 @@ describe('City map and category integration', () => {
   it('opens a marker preview and follows its detail route under Strict Mode', async () => {
     const router = renderMap('/city/c_paris?view=map')
     const map = await screen.findByRole('region', { name: 'Paris places map' })
-    expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(3)
+    await waitFor(() => {
+      expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(3)
+    })
     fireEvent.click(within(map).getByRole('button', { name: 'Merci — Shopping' }))
     const preview = screen.getByRole('region', { name: 'Selected place' })
     expect(within(preview).getByRole('heading', { name: 'Merci' })).toBeTruthy()
@@ -74,7 +86,9 @@ describe('City map and category integration', () => {
     await screen.findByRole('region', { name: 'Paris places map' })
     fireEvent.click(screen.getByRole('button', { name: 'Food', exact: true }))
     const map = screen.getByRole('region', { name: 'Paris places map' })
-    expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(within(map).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(within(map).getByRole('button', { name: 'Du Pain et des Idées — Food' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'List', exact: true }))
     const list = screen.getByRole('list', { name: 'Places ranked by must-go votes' })
@@ -87,7 +101,9 @@ describe('City map and category integration', () => {
     cleanup()
     renderMap('/city/c_paris?category=shopping&view=map')
     const restored = await screen.findByRole('region', { name: 'Paris places map' })
-    expect(within(restored).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(within(restored).getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(within(restored).getByRole('button', { name: 'Merci — Shopping' })).toBeTruthy()
   })
 
@@ -112,6 +128,30 @@ describe('City map and category integration', () => {
     expect(screen.getByRole('link', { name: missing.name }).getAttribute('href')).toBe(`/place/${missing.id}`)
   })
 
+  it('lets users preview places when the Maps SDK stalls', async () => {
+    vi.useFakeTimers()
+    sdk.status = 'LOADING'
+    renderMap('/map', <PlaceMap places={rankedPlaces('c_paris')} label="Paris" />)
+    expect(screen.getByText('Loading map…')).toBeTruthy()
+    await act(() => vi.advanceTimersByTimeAsync(15000))
+    fireEvent.click(screen.getByRole('button', { name: 'Merci' }))
+    expect(screen.getByRole('region', { name: 'Selected place' })).toBeTruthy()
+  })
+
+  it.each(['/map', '/city/c_paris', '/city/c_paris?view=map'])('recovers from a stalled request on %s', async (path) => {
+    vi.useFakeTimers()
+    configApi.getConfig.mockImplementation(() => new Promise(() => {}))
+    renderMap(path)
+    const { signal } = configApi.getConfig.mock.lastCall[0]
+    await act(() => vi.advanceTimersByTimeAsync(15000))
+    expect(signal.aborted).toBe(true)
+    expect(screen.getByRole('alert').textContent).toContain('Loading took too long')
+    vi.useRealTimers()
+    configApi.getConfig.mockResolvedValue({ categories: placeCategories })
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await screen.findByRole('heading', { name: path === '/map' ? 'Your map' : 'Paris' })
+  })
+
   it.each(['FAILED', 'AUTH_FAILURE', 'missing map ID'])('keeps places accessible when the map cannot load (%s)', async (failure) => {
     if (failure === 'missing map ID') vi.stubEnv('VITE_GOOGLE_MAP_ID', '')
     else sdk.status = failure
@@ -129,18 +169,26 @@ describe('Map tab', () => {
     const select = await screen.findByRole('combobox', { name: 'City' })
     expect(within(select).queryByRole('option', { name: 'New York' })).toBeNull()
     expect(within(select).getByRole('option', { name: 'Paris' })).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(3)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(3)
+    })
   })
 
   it('switches among joined cities and all cities while preserving the category', async () => {
     cityApi.getMyCityLists.mockResolvedValue(cityHeaders)
     const router = renderMap('/map')
     const select = await screen.findByRole('combobox', { name: 'City' })
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(8)
+    })
     fireEvent.change(select, { target: { value: 'c_nyc' } })
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(5)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(5)
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Food', exact: true }))
-    expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(1)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: / — / })).toHaveLength(1)
+    })
     expect(screen.getByRole('button', { name: "Joe's Pizza — Food" })).toBeTruthy()
     fireEvent.change(select, { target: { value: 'c_paris' } })
     expect(screen.getByRole('button', { name: 'Du Pain et des Idées — Food' })).toBeTruthy()

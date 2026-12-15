@@ -10,7 +10,7 @@ const categories = [
   { id: "other", label: "Other" },
 ];
 
-const SOURCE_PLATFORMS = ["TikTok", "Instagram"];
+const SOURCE_PLATFORMS = ["TikTok"];
 
 const VOTE_OPTIONS = [
   { value: "must-go", label: "Must-go" },
@@ -96,15 +96,15 @@ const listInvites = [
 // A place saved into a list
 const savedPlaces = [
   // New York
-  { id: "sp_1", listId: "l_1", placeId: "p_1", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/topoftherock", thumbnailUrl: "", savedAt: "2026-08-03T10:00:00Z" },
+  { id: "sp_1", listId: "l_1", placeId: "p_1", savedBy: "u_3", sourcePlatform: "TikTok", sourceUrl: "https://www.tiktok.com/@user/video/topoftherock", thumbnailUrl: "", savedAt: "2026-08-03T10:00:00Z" },
   { id: "sp_2", listId: "l_1", placeId: "p_2", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nyceats/3",        thumbnailUrl: "", savedAt: "2026-10-26T13:05:00Z" },
   { id: "sp_3", listId: "l_1", placeId: "p_3", savedBy: "u_4", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nycweekend/4",     thumbnailUrl: "", savedAt: "2026-10-02T14:50:00Z" },
-  { id: "sp_4", listId: "l_1", placeId: "p_4", savedBy: "u_5", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/comedycellar", thumbnailUrl: "", savedAt: "2026-10-12T22:10:00Z" },
-  { id: "sp_5", listId: "l_1", placeId: "p_5", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/themet",       thumbnailUrl: "", savedAt: "2026-10-18T11:30:00Z" },
+  { id: "sp_4", listId: "l_1", placeId: "p_4", savedBy: "u_5", sourcePlatform: "TikTok", sourceUrl: "https://www.tiktok.com/@user/video/comedycellar", thumbnailUrl: "", savedAt: "2026-10-12T22:10:00Z" },
+  { id: "sp_5", listId: "l_1", placeId: "p_5", savedBy: "u_3", sourcePlatform: "TikTok", sourceUrl: "https://www.tiktok.com/@user/video/themet",       thumbnailUrl: "", savedAt: "2026-10-18T11:30:00Z" },
   // Paris
   { id: "sp_6", listId: "l_2", placeId: "p_6", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@parisviews/1",     thumbnailUrl: "", savedAt: "2026-10-24T18:20:00Z" },
-  { id: "sp_7", listId: "l_2", placeId: "p_7", savedBy: "u_2", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/dupain",       thumbnailUrl: "", savedAt: "2026-10-21T09:10:00Z" },
-  { id: "sp_8", listId: "l_2", placeId: "p_8", savedBy: "u_1", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/merciparis",   thumbnailUrl: "", savedAt: "2026-10-23T15:00:00Z" },
+  { id: "sp_7", listId: "l_2", placeId: "p_7", savedBy: "u_2", sourcePlatform: "TikTok", sourceUrl: "https://www.tiktok.com/@user/video/dupain",       thumbnailUrl: "", savedAt: "2026-10-21T09:10:00Z" },
+  { id: "sp_8", listId: "l_2", placeId: "p_8", savedBy: "u_1", sourcePlatform: "TikTok", sourceUrl: "https://www.tiktok.com/@user/video/merciparis",   thumbnailUrl: "", savedAt: "2026-10-23T15:00:00Z" },
 ];
 
 // value: "must-go" | "down" | "pass".
@@ -149,12 +149,12 @@ const linkLookups = [
   // New York: saves into John's list if you accept his invite, otherwise creates your own New York list
   { id: "lk_1", url: "https://www.tiktok.com/@nyceats/video/7301", platform: "TikTok", status: "found", placeId: "p_9", thumbnailUrl: "" },
   // Paris: saves straight into your existing list
-  { id: "lk_2", url: "https://www.instagram.com/p/septime-paris", platform: "Instagram", status: "found", placeId: "p_10", thumbnailUrl: "" },
+  { id: "lk_2", url: "https://www.tiktok.com/@user/video/septime-paris", platform: "TikTok", status: "found", placeId: "p_10", thumbnailUrl: "" },
   // "Close. Which one is it?"
   {
     id: "lk_3",
-    url: "https://www.instagram.com/reel/paris-croissant",
-    platform: "Instagram",
+    url: "https://www.tiktok.com/@user/video/paris-croissant",
+    platform: "TikTok",
     status: "ambiguous",
     thumbnailUrl: "",
     keywords: ["croissant", "bakery", "marais"],

@@ -199,7 +199,7 @@ A place saved onto one list. The duplicate check is one row per `(listId, placeI
 | listId | ObjectId | Required. |
 | placeId | ObjectId | Required. |
 | savedBy | ObjectId | Required. |
-| sourcePlatform | string | `TikTok` or `Instagram`. Default `Instagram` when the client omits a lookup. |
+| sourcePlatform | string | `TikTok`, the only platform. |
 | sourceUrl | string | The pasted post. Empty when the save has no lookup. |
 | thumbnailUrl | string | Post image, or the place photo when there is no lookup. |
 | savedAt | date | |
@@ -255,7 +255,7 @@ Cache of "paste this URL" results. `POST` link lookup, the confirmation card, an
 | Field | Type | Notes |
 | --- | --- | --- |
 | url | string | Required. The pasted URL, trimmed. |
-| platform | string | `TikTok` or `Instagram`. |
+| platform | string | `TikTok`, the only platform. |
 | status | string | `found`, `ambiguous`, or `not_found`. |
 | placeId | ObjectId | Set when `status` is `found`. |
 | thumbnailUrl | string | |

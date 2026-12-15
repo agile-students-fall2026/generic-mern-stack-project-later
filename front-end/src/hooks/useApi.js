@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 // A result belongs to one dependency set and retry. Never show a previous
 // city's/place's data while the next request is still loading.
-export function useApi(load, deps = []) {
+export function useApi(load, deps = [], timeoutMs) {
   const [result, setResult] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
   const current = result?.reloadKey === reloadKey && result.deps.length === deps.length
@@ -10,6 +10,11 @@ export function useApi(load, deps = []) {
 
   useEffect(() => {
     const controller = new AbortController()
+    const timer = timeoutMs && setTimeout(() => {
+      controller.abort()
+      const error = new Error('Loading took too long. Check your connection and try again.')
+      setResult({ data: null, error, deps, reloadKey })
+    }, timeoutMs)
     async function fetchData() {
       try {
         const data = await load({ signal: controller.signal })
@@ -18,11 +23,16 @@ export function useApi(load, deps = []) {
         if (error.name !== 'AbortError' && !controller.signal.aborted) {
           setResult({ data: null, error, deps, reloadKey })
         }
+      } finally {
+        clearTimeout(timer)
       }
     }
     fetchData()
-    return () => controller.abort()
-  }, [...deps, reloadKey]) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [...deps, reloadKey, timeoutMs]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const retry = useCallback(() => setReloadKey((key) => key + 1), [])
   const setData = useCallback((value) => {

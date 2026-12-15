@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AdvancedMarker, APIProvider, APILoadingStatus, Map as GoogleMap, Pin, useApiLoadingStatus, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 import { categoryColors, hasValidCoordinates } from './mapPresentation'
 
@@ -33,12 +33,22 @@ function Unavailable({ pins, onSelect }) {
   </div>
 }
 
+function PendingMap({ pins, onSelect }) {
+  const [timedOut, setTimedOut] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setTimedOut(true), 15000)
+    return () => clearTimeout(timer)
+  }, [])
+  if (timedOut) return <Unavailable pins={pins} onSelect={onSelect} />
+  return <p role="status">Loading map…</p>
+}
+
 function MapContents({ mapId, pins, center, onSelect }) {
   const status = useApiLoadingStatus()
   if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
     return <Unavailable pins={pins} onSelect={onSelect} />
   }
-  if (status !== APILoadingStatus.LOADED) return <p role="status">Loading map…</p>
+  if (status !== APILoadingStatus.LOADED) return <PendingMap pins={pins} onSelect={onSelect} />
   return <div className="h-[clamp(300px,46vh,440px)] w-full border border-border">
     <GoogleMap mapId={mapId} defaultCenter={center ?? worldCenter} defaultZoom={center ? 12 : 2}
       mapTypeControl={false} streetViewControl={false} zoomControl gestureHandling="cooperative"
@@ -54,8 +64,8 @@ function MapContents({ mapId, pins, center, onSelect }) {
 
 export default function GoogleMapCanvas({ places, center, label, onSelect }) {
   const pins = useMemo(() => places.filter((place) => hasValidCoordinates(place.coordinates)), [places])
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
-  const mapId = import.meta.env.VITE_GOOGLE_MAP_ID
+  const apiKey = window.__RUNTIME_CONFIG__?.googleMapsApiKey ?? import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+  const mapId = window.__RUNTIME_CONFIG__?.googleMapId ?? import.meta.env.VITE_GOOGLE_MAP_ID
   return <div role="region" aria-label={`${label} places map`}>
     {apiKey && mapId
       ? <APIProvider apiKey={apiKey}>

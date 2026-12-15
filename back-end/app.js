@@ -24,14 +24,46 @@ const linkExtractionRoutes = require("./routes/linkExtractionRoutes");
 
 const app = express();
 
+// Comma-separated browser origins. Read on each request so tests and deploys can change it.
+function allowedOrigins() {
+  return (process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+function originIsAllowed(origin) {
+  return allowedOrigins().includes(origin);
+}
+
+// nginx serves the Vite production build and proxies /api to this app.
+// List other browser origins (local Vite) in CORS_ORIGINS. Requests with no Origin stay open.
+function corsOrigin(origin, callback) {
+  if (!origin || originIsAllowed(origin)) {
+    callback(null, true);
+    return;
+  }
+  callback(null, false);
+}
+
+function refuseDisallowedOrigin(req, res, next) {
+  const origin = req.get("Origin");
+  if (origin && !originIsAllowed(origin)) {
+    res.status(403).json({ error: "Origin not allowed." });
+    return;
+  }
+  next();
+}
+
 // --- Middleware ---
-app.use(cors());
+app.use(cors({ origin: corsOrigin }));
+app.use(refuseDisallowedOrigin);
 app.patch("/api/users/me", express.json({ limit: "7mb" }));
 app.use(express.json());
 app.use(stripPasswordsMiddleware);
 app.use("/api", requireAuth); 
 app.use("/api", authRoutes);
-// --- Static routes ---
+// Demo files in back-end/public. nginx serves the production UI.
 const publicFolder = path.join(__dirname, "public");
 app.use(express.static(publicFolder));
 

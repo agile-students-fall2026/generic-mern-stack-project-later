@@ -1,0 +1,30 @@
+services:
+  api:
+    build: ./back-end
+    env_file: ./back-end/.env
+    environment:
+      PORT: "3000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/config').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build: ./front-end
+    env_file: ./front-end/.env
+    environment:
+      # Even a local Vite .env should use the nginx proxy under Compose.
+      VITE_API_URL: ""
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
