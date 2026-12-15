@@ -131,7 +131,7 @@ async function getFriendProfile(viewerId, friendId, recentLimit = RECENTLY_SAVED
         }, "listId").lean(),
     ]);
     const [places, myVotes] = await Promise.all([
-        byId(Place, recent.map((saved) => saved.placeId), "name photoUrl"),
+        byId(Place, recent.map((saved) => saved.placeId), "name categoryId photoUrl"),
         Vote.find({ userId: viewerId, savedPlaceId: { $in: recent.map((saved) => saved._id) } }, "savedPlaceId value").lean(),
     ]);
     const voteBySave = new Map(myVotes.map((vote) => [String(vote.savedPlaceId), vote.value]));
@@ -152,9 +152,10 @@ async function getFriendProfile(viewerId, friendId, recentLimit = RECENTLY_SAVED
                 savedPlaceId: String(saved._id),
                 placeId: String(place._id),
                 name: place.name,
+                categoryId: place.categoryId,
                 cityName: cityOf(listById.get(String(saved.listId)))?.name ?? "",
                 sourcePlatform: saved.sourcePlatform,
-                thumbnailUrl: saved.thumbnailUrl ?? place.photoUrl,
+                thumbnailUrl: saved.thumbnailUrl || place.photoUrl,
                 myVote: voteBySave.get(String(saved._id)) ?? null,
             }];
         }),

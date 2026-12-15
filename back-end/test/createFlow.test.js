@@ -146,7 +146,7 @@ describe("GET /api/places/:id/card", function () {
       neighborhood: "Bastille",
       cityId: idOf("cities", "c_paris"),
       cityName: "Paris",
-      thumbnailUrl: "https://picsum.photos/seed/p10/400",
+      thumbnailUrl: "",
       platform: null,
       sourceTag: null,
       duplicate: null,
@@ -158,7 +158,7 @@ describe("GET /api/places/:id/card", function () {
     const response = await getCard("p_9", { lookupId: idOf("linkLookups", "lk_1") });
 
     expect(response.status).to.equal(200);
-    expect(response.body.thumbnailUrl).to.equal("https://picsum.photos/seed/lk1/600");
+    expect(response.body.thumbnailUrl).to.equal("");
     expect(response.body.sourceTag).to.equal("From TikTok");
     expect(response.body.sharingMessage).to.equal("Goes into your New York list.");
   });

@@ -49,7 +49,6 @@ async function signup({ username, name, email, password }) {
       username: cleanUsername,
       email: cleanEmail,
       password, // the model hashes it into passwordHash
-      photoUrl: `https://picsum.photos/seed/${cleanUsername}/200`,
     });
   } catch (error) {
     // Two signups racing past the checks above: the unique index still catches it.
