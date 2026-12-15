@@ -51,6 +51,67 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function pasteAndFind() {
+  fireEvent.change(screen.getByPlaceholderText('link…'), { target: { value: sourceUrl } })
+  fireEvent.click(screen.getByRole('button', { name: 'Find the place' }))
+}
+
+describe('Link lookup', () => {
+  it('shows a loading state while the lookup request is in progress', async () => {
+    let finishLookup
+    fetch.mockImplementation((url) => {
+      const path = new URL(url).pathname
+      if (path === '/api/links/lookup') {
+        return new Promise((resolve) => {
+          finishLookup = () => resolve(json({ status: 'not_found', reason: 'no_match' }))
+        })
+      }
+      throw new Error(`Unexpected request: ${path}`)
+    })
+    renderFlow('/create', null)
+    pasteAndFind()
+    expect((await screen.findByRole('status')).textContent).toBe('Looking up that link…')
+    const finding = screen.getByRole('button', { name: 'Finding…' })
+    expect(finding.disabled).toBe(true)
+    expect(finding.closest('form').getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByPlaceholderText('link…').disabled).toBe(true)
+
+    await act(async () => { finishLookup() })
+    expect((await screen.findByRole('alert')).textContent).toBe('We could not find a place for that link. You can search for it yourself.')
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Search manually' })).toBeTruthy()
+  })
+
+  it('explains a Places search failure and still offers manual search', async () => {
+    fetch.mockResolvedValueOnce(json({ status: 'not_found', reason: 'missing_key' }))
+    renderFlow('/create', null)
+    pasteAndFind()
+    expect((await screen.findByRole('alert')).textContent).toBe('Place search is unavailable right now. You can search for the place yourself.')
+    expect(screen.getByRole('link', { name: 'Search manually' }).getAttribute('href')).toBe('/create/search')
+
+    cleanup()
+    fetch.mockResolvedValueOnce(json({ status: 'not_found', reason: 'timeout' }))
+    renderFlow('/create', null)
+    pasteAndFind()
+    expect((await screen.findByRole('alert')).textContent).toBe('The place search took too long. Try again, or search for the place yourself.')
+  })
+
+  it('explains when the lookup API fails and still offers manual search', async () => {
+    fetch.mockRejectedValueOnce(new TypeError('offline'))
+    renderFlow('/create', null)
+    pasteAndFind()
+    expect((await screen.findByRole('alert')).textContent).toContain("Can't reach the server")
+    expect(screen.getByRole('link', { name: 'Search manually' })).toBeTruthy()
+
+    cleanup()
+    fetch.mockResolvedValueOnce(new Response('nope', { status: 502 }))
+    renderFlow('/create', null)
+    pasteAndFind()
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not look up that link. Try again, or search for the place yourself.')
+    expect(screen.getByRole('link', { name: 'Search manually' })).toBeTruthy()
+  })
+})
+
 describe('Manual place search', () => {
   it('offers a safe return to Create for a direct visit with no link context', () => {
     renderFlow('/create/search', null)

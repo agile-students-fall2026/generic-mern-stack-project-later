@@ -4,6 +4,34 @@ import { lookupLink } from '../api/createFlow'
 import BackLink from '../components/BackLink'
 import Button from '../components/Button'
 
+// Places failures arrive as not_found plus a reason. They are not "no place in the post".
+function messageForMiss(reason) {
+  if (reason === 'missing_key') {
+    return 'Place search is unavailable right now. You can search for the place yourself.'
+  }
+  if (reason === 'timeout') {
+    return 'The place search took too long. Try again, or search for the place yourself.'
+  }
+  if (reason === 'network') {
+    return 'The place search could not be reached. Try again, or search for the place yourself.'
+  }
+  if (reason === 'http' || reason === 'bad_response' || reason === 'invalid') {
+    return 'The place search failed. Try again, or search for the place yourself.'
+  }
+  if (reason === 'city_required') {
+    return 'That place has no city yet. You can search for it yourself.'
+  }
+  return 'We could not find a place for that link. You can search for it yourself.'
+}
+
+function messageForApiFailure(err) {
+  const message = err && err.message
+  if (!message || /^Request failed \(/.test(message)) {
+    return 'Could not look up that link. Try again, or search for the place yourself.'
+  }
+  return message
+}
+
 export default function Create() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -35,7 +63,7 @@ export default function Create() {
         return
       }
       if (result.status === 'not_found') {
-        setError('We could not find a place for that link. You can search for it yourself.')
+        setError(messageForMiss(result.reason))
         setManualSearch({ sourceUrl })
         return
       }
@@ -61,7 +89,9 @@ export default function Create() {
       setManualSearch(nextState)
     } catch (err) {
       // err.message is the server's { error: "..." }, or "Can't reach the server..."
-      setError(err.message)
+      // A failed lookup can still be saved by searching for the place.
+      setError(messageForApiFailure(err))
+      if (sourceUrl) setManualSearch({ sourceUrl })
     } finally {
       setFinding(false)
     }
@@ -79,7 +109,7 @@ export default function Create() {
       <p className="mb-6 leading-[1.4]">
         Paste a link from TikTok. We find the place and pin it to the right city.
       </p>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} aria-busy={finding}>
         <div className="flex items-center rounded-input border border-border bg-surface pr-1">
           <input
             className="min-w-0 flex-1 bg-transparent px-4 py-3 text-ink focus:outline-none"
@@ -108,6 +138,9 @@ export default function Create() {
             </Button>
           )}
         </div>
+        {finding && (
+          <p className="text-sm text-muted" role="status">Looking up that link…</p>
+        )}
         {error && (
           <p className="text-sm text-error" role="alert">
             {error}
