@@ -35,11 +35,11 @@ const makeSettings = (overrides = {}) => ({
 
 
 const users = [
-  { id: "u_1", name: "Siyona Goel",    username: "siyona",   email: "siyona@example.com",   password: "password123", photoUrl: "https://picsum.photos/seed/siyona/200",   interests: ["food", "viewpoint", "activities"], settings: makeSettings(), createdAt: "2025-02-14" },
-  { id: "u_2", name: "Samantha Chen",  username: "samantha", email: "samantha@example.com", password: "password123", photoUrl: "https://picsum.photos/seed/samantha/200", interests: ["food", "shopping"],               settings: makeSettings(), createdAt: "2025-01-20" },
-  { id: "u_3", name: "John Logan",     username: "johnl",    email: "john@example.com",     password: "password123", photoUrl: "https://picsum.photos/seed/johnl/200",    interests: ["viewpoint", "nightlife"],         settings: makeSettings(), createdAt: "2025-05-03" },
-  { id: "u_4", name: "Tiffany Miller", username: "tiffy",     email: "tiff@example.com",     password: "password123", photoUrl: "https://picsum.photos/seed/tiff/200",     interests: ["artsculture", "food"],            settings: makeSettings(), createdAt: "2025-09-11" },
-  { id: "u_5", name: "Arjun Shah",     username: "arjunsh",  email: "arjun@example.com",    password: "password123", photoUrl: "https://picsum.photos/seed/arjunsh/200",  interests: ["nightlife", "shopping"],          settings: makeSettings({ discoverability: "friends_of_friends" }), createdAt: "2026-03-02" },
+  { id: "u_1", name: "Siyona Goel",    username: "siyona",   email: "siyona@example.com",   password: "password123", photoUrl: "",   interests: ["food", "viewpoint", "activities"], settings: makeSettings(), createdAt: "2025-02-14" },
+  { id: "u_2", name: "Samantha Chen",  username: "samantha", email: "samantha@example.com", password: "password123", photoUrl: "", interests: ["food", "shopping"],               settings: makeSettings(), createdAt: "2025-01-20" },
+  { id: "u_3", name: "John Logan",     username: "johnl",    email: "john@example.com",     password: "password123", photoUrl: "",    interests: ["viewpoint", "nightlife"],         settings: makeSettings(), createdAt: "2025-05-03" },
+  { id: "u_4", name: "Tiffany Miller", username: "tiffy",     email: "tiff@example.com",     password: "password123", photoUrl: "",     interests: ["artsculture", "food"],            settings: makeSettings(), createdAt: "2025-09-11" },
+  { id: "u_5", name: "Arjun Shah",     username: "arjunsh",  email: "arjun@example.com",    password: "password123", photoUrl: "",  interests: ["nightlife", "shopping"],          settings: makeSettings({ discoverability: "friends_of_friends" }), createdAt: "2026-03-02" },
 ];
 
 const friendships = [
@@ -66,21 +66,21 @@ const cities = [
 // Every place the app knows about, whether or not someone has saved it yet
 const places = [
   // Saved in the New York list
-  { id: "p_1",  cityId: "c_nyc",   name: "Top of the Rock",             categoryId: "viewpoint",   neighborhood: "Midtown",            coordinates: { lat: 40.7593, lng: -73.9794 }, photoUrl: "https://picsum.photos/seed/p1/400" },
-  { id: "p_2",  cityId: "c_nyc",   name: "Joe's Pizza",                 categoryId: "food",        neighborhood: "Greenwich Village",  coordinates: { lat: 40.7306, lng: -74.0021 }, photoUrl: "https://picsum.photos/seed/p2/400" },
-  { id: "p_3",  cityId: "c_nyc",   name: "Artists & Fleas",             categoryId: "shopping",    neighborhood: "Williamsburg",       coordinates: { lat: 40.7197, lng: -73.9599 }, photoUrl: "https://picsum.photos/seed/p3/400" },
-  { id: "p_4",  cityId: "c_nyc",   name: "Comedy Cellar",               categoryId: "nightlife",   neighborhood: "Greenwich Village",  coordinates: { lat: 40.7302, lng: -74.0005 }, photoUrl: "https://picsum.photos/seed/p4/400" },
-  { id: "p_5",  cityId: "c_nyc",   name: "The Metropolitan Museum of Art", categoryId: "artsculture", neighborhood: "Upper East Side", coordinates: { lat: 40.7794, lng: -73.9632 }, photoUrl: "https://picsum.photos/seed/p5/400" },
+  { id: "p_1",  cityId: "c_nyc",   name: "Top of the Rock",             categoryId: "viewpoint",   neighborhood: "Midtown",            coordinates: { lat: 40.7593, lng: -73.9794 }, photoUrl: "" },
+  { id: "p_2",  cityId: "c_nyc",   name: "Joe's Pizza",                 categoryId: "food",        neighborhood: "Greenwich Village",  coordinates: { lat: 40.7306, lng: -74.0021 }, photoUrl: "" },
+  { id: "p_3",  cityId: "c_nyc",   name: "Artists & Fleas",             categoryId: "shopping",    neighborhood: "Williamsburg",       coordinates: { lat: 40.7197, lng: -73.9599 }, photoUrl: "" },
+  { id: "p_4",  cityId: "c_nyc",   name: "Comedy Cellar",               categoryId: "nightlife",   neighborhood: "Greenwich Village",  coordinates: { lat: 40.7302, lng: -74.0005 }, photoUrl: "" },
+  { id: "p_5",  cityId: "c_nyc",   name: "The Metropolitan Museum of Art", categoryId: "artsculture", neighborhood: "Upper East Side", coordinates: { lat: 40.7794, lng: -73.9632 }, photoUrl: "" },
   // Saved in the Paris list
-  { id: "p_6",  cityId: "c_paris", name: "Sacré-Cœur",                  categoryId: "viewpoint",   neighborhood: "Montmartre",         coordinates: { lat: 48.8867, lng: 2.3431 },   photoUrl: "https://picsum.photos/seed/p6/400" },
-  { id: "p_7",  cityId: "c_paris", name: "Du Pain et des Idées",        categoryId: "food",        neighborhood: "Canal Saint-Martin", coordinates: { lat: 48.8718, lng: 2.3634 },   photoUrl: "https://picsum.photos/seed/p7/400" },
-  { id: "p_8",  cityId: "c_paris", name: "Merci",                       categoryId: "shopping",    neighborhood: "Le Marais",          coordinates: { lat: 48.8631, lng: 2.3658 },   photoUrl: "https://picsum.photos/seed/p8/400" },
+  { id: "p_6",  cityId: "c_paris", name: "Sacré-Cœur",                  categoryId: "viewpoint",   neighborhood: "Montmartre",         coordinates: { lat: 48.8867, lng: 2.3431 },   photoUrl: "" },
+  { id: "p_7",  cityId: "c_paris", name: "Du Pain et des Idées",        categoryId: "food",        neighborhood: "Canal Saint-Martin", coordinates: { lat: 48.8718, lng: 2.3634 },   photoUrl: "" },
+  { id: "p_8",  cityId: "c_paris", name: "Merci",                       categoryId: "shopping",    neighborhood: "Le Marais",          coordinates: { lat: 48.8631, lng: 2.3658 },   photoUrl: "" },
   // Not saved yet, only reachable through linkLookups
-  { id: "p_9",  cityId: "c_nyc",   name: "Katz's Delicatessen",         categoryId: "food",        neighborhood: "Lower East Side",    coordinates: { lat: 40.7222, lng: -73.9874 }, photoUrl: "https://picsum.photos/seed/p9/400" },
-  { id: "p_10", cityId: "c_paris", name: "Septime",                     categoryId: "food",        neighborhood: "Bastille",           coordinates: { lat: 48.8533, lng: 2.3807 },   photoUrl: "https://picsum.photos/seed/p10/400" },
-  { id: "p_11", cityId: "c_paris", name: "Boulangerie Utopie",          categoryId: "food",        neighborhood: "Haut-Marais",        coordinates: { lat: 48.8656, lng: 2.3698 },   photoUrl: "https://picsum.photos/seed/p11/400" },
-  { id: "p_12", cityId: "c_paris", name: "Mamiche",                     categoryId: "food",        neighborhood: "Canal Saint-Martin", coordinates: { lat: 48.8723, lng: 2.3577 },   photoUrl: "https://picsum.photos/seed/p12/400" },
-  { id: "p_13", cityId: "c_paris", name: "Poilâne",                     categoryId: "food",        neighborhood: "Saint-Germain",      coordinates: { lat: 48.851, lng: 2.329 },     photoUrl: "https://picsum.photos/seed/p13/400" },
+  { id: "p_9",  cityId: "c_nyc",   name: "Katz's Delicatessen",         categoryId: "food",        neighborhood: "Lower East Side",    coordinates: { lat: 40.7222, lng: -73.9874 }, photoUrl: "" },
+  { id: "p_10", cityId: "c_paris", name: "Septime",                     categoryId: "food",        neighborhood: "Bastille",           coordinates: { lat: 48.8533, lng: 2.3807 },   photoUrl: "" },
+  { id: "p_11", cityId: "c_paris", name: "Boulangerie Utopie",          categoryId: "food",        neighborhood: "Haut-Marais",        coordinates: { lat: 48.8656, lng: 2.3698 },   photoUrl: "" },
+  { id: "p_12", cityId: "c_paris", name: "Mamiche",                     categoryId: "food",        neighborhood: "Canal Saint-Martin", coordinates: { lat: 48.8723, lng: 2.3577 },   photoUrl: "" },
+  { id: "p_13", cityId: "c_paris", name: "Poilâne",                     categoryId: "food",        neighborhood: "Saint-Germain",      coordinates: { lat: 48.851, lng: 2.329 },     photoUrl: "" },
 ];
 
 const lists = [
@@ -96,15 +96,15 @@ const listInvites = [
 // A place saved into a list
 const savedPlaces = [
   // New York
-  { id: "sp_1", listId: "l_1", placeId: "p_1", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/topoftherock", thumbnailUrl: "https://picsum.photos/seed/sp1/600", savedAt: "2026-08-03T10:00:00Z" },
-  { id: "sp_2", listId: "l_1", placeId: "p_2", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nyceats/3",        thumbnailUrl: "https://picsum.photos/seed/sp2/600", savedAt: "2026-10-26T13:05:00Z" },
-  { id: "sp_3", listId: "l_1", placeId: "p_3", savedBy: "u_4", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nycweekend/4",     thumbnailUrl: "https://picsum.photos/seed/sp3/600", savedAt: "2026-10-02T14:50:00Z" },
-  { id: "sp_4", listId: "l_1", placeId: "p_4", savedBy: "u_5", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/comedycellar", thumbnailUrl: "https://picsum.photos/seed/sp4/600", savedAt: "2026-10-12T22:10:00Z" },
-  { id: "sp_5", listId: "l_1", placeId: "p_5", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/themet",       thumbnailUrl: "https://picsum.photos/seed/sp5/600", savedAt: "2026-10-18T11:30:00Z" },
+  { id: "sp_1", listId: "l_1", placeId: "p_1", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/topoftherock", thumbnailUrl: "", savedAt: "2026-08-03T10:00:00Z" },
+  { id: "sp_2", listId: "l_1", placeId: "p_2", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nyceats/3",        thumbnailUrl: "", savedAt: "2026-10-26T13:05:00Z" },
+  { id: "sp_3", listId: "l_1", placeId: "p_3", savedBy: "u_4", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@nycweekend/4",     thumbnailUrl: "", savedAt: "2026-10-02T14:50:00Z" },
+  { id: "sp_4", listId: "l_1", placeId: "p_4", savedBy: "u_5", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/comedycellar", thumbnailUrl: "", savedAt: "2026-10-12T22:10:00Z" },
+  { id: "sp_5", listId: "l_1", placeId: "p_5", savedBy: "u_3", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/themet",       thumbnailUrl: "", savedAt: "2026-10-18T11:30:00Z" },
   // Paris
-  { id: "sp_6", listId: "l_2", placeId: "p_6", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@parisviews/1",     thumbnailUrl: "https://picsum.photos/seed/sp6/600", savedAt: "2026-10-24T18:20:00Z" },
-  { id: "sp_7", listId: "l_2", placeId: "p_7", savedBy: "u_2", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/dupain",       thumbnailUrl: "https://picsum.photos/seed/sp7/600", savedAt: "2026-10-21T09:10:00Z" },
-  { id: "sp_8", listId: "l_2", placeId: "p_8", savedBy: "u_1", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/merciparis",   thumbnailUrl: "https://picsum.photos/seed/sp8/600", savedAt: "2026-10-23T15:00:00Z" },
+  { id: "sp_6", listId: "l_2", placeId: "p_6", savedBy: "u_2", sourcePlatform: "TikTok",    sourceUrl: "https://www.tiktok.com/@parisviews/1",     thumbnailUrl: "", savedAt: "2026-10-24T18:20:00Z" },
+  { id: "sp_7", listId: "l_2", placeId: "p_7", savedBy: "u_2", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/dupain",       thumbnailUrl: "", savedAt: "2026-10-21T09:10:00Z" },
+  { id: "sp_8", listId: "l_2", placeId: "p_8", savedBy: "u_1", sourcePlatform: "Instagram", sourceUrl: "https://www.instagram.com/p/merciparis",   thumbnailUrl: "", savedAt: "2026-10-23T15:00:00Z" },
 ];
 
 // value: "must-go" | "down" | "pass".
@@ -147,16 +147,16 @@ const visits = [
 // Mock results for "Drop the link"
 const linkLookups = [
   // New York: saves into John's list if you accept his invite, otherwise creates your own New York list
-  { id: "lk_1", url: "https://www.tiktok.com/@nyceats/video/7301", platform: "TikTok", status: "found", placeId: "p_9", thumbnailUrl: "https://picsum.photos/seed/lk1/600" },
+  { id: "lk_1", url: "https://www.tiktok.com/@nyceats/video/7301", platform: "TikTok", status: "found", placeId: "p_9", thumbnailUrl: "" },
   // Paris: saves straight into your existing list
-  { id: "lk_2", url: "https://www.instagram.com/p/septime-paris", platform: "Instagram", status: "found", placeId: "p_10", thumbnailUrl: "https://picsum.photos/seed/lk2/600" },
+  { id: "lk_2", url: "https://www.instagram.com/p/septime-paris", platform: "Instagram", status: "found", placeId: "p_10", thumbnailUrl: "" },
   // "Close. Which one is it?"
   {
     id: "lk_3",
     url: "https://www.instagram.com/reel/paris-croissant",
     platform: "Instagram",
     status: "ambiguous",
-    thumbnailUrl: "https://picsum.photos/seed/lk3/600",
+    thumbnailUrl: "",
     keywords: ["croissant", "bakery", "marais"],
     candidates: [
       { placeId: "p_11", bestMatch: true },
