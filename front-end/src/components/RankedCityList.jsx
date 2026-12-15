@@ -1,27 +1,6 @@
 import CategoryTag from './CategoryTag.jsx'
-import { useState } from 'react'
+import PlaceImage from './PlaceImage.jsx'
 import { Link } from 'react-router'
-
-function PlacePhoto({ place }) {
-  const [failedUrl, setFailedUrl] = useState(null)
-
-  return (
-    <div
-      className="grid h-[88px] w-[76px] place-items-center overflow-hidden rounded-[10px] bg-[var(--color-peach)] text-2xl max-[359px]:h-[68px] max-[359px]:w-[52px]"
-      aria-hidden="true"
-    >
-      {place.photoUrl && failedUrl !== place.photoUrl ? (
-        <img
-          className="h-full w-full object-cover"
-          src={place.photoUrl}
-          alt=""
-          loading="lazy"
-          onError={() => setFailedUrl(place.photoUrl)}
-        />
-      ) : <span>📍</span>}
-    </div>
-  )
-}
 
 export default function RankedCityList({ places }) {
   if (places.length === 0) {
@@ -60,7 +39,11 @@ export default function RankedCityList({ places }) {
                 to={`/place/${place.id}`}
                 aria-label={`View ${place.name}`}
               >
-                <PlacePhoto place={place} />
+                <PlaceImage
+                  src={place.photoUrl}
+                  categoryId={place.categoryId}
+                  className="h-[88px] w-[76px] rounded-[10px] max-[359px]:h-[68px] max-[359px]:w-[52px]"
+                />
 
                 <div>
                   <CategoryTag categoryId={place.categoryId} label={place.categoryLabel} />

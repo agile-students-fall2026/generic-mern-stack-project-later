@@ -1,5 +1,7 @@
 import Badge from './Badge.jsx'
 import CategoryTag from './CategoryTag.jsx'
+import PlaceImage from './PlaceImage.jsx'
+
 /**
  * Place preview card used on Place Found and Did you mean rows.
  */
@@ -34,9 +36,7 @@ export default function PlaceConfirmCard({
         onClick={onSelect}
         aria-pressed={isSelected}
       >
-        <span className="block size-12 shrink-0 overflow-hidden rounded-input bg-border">
-          <img className="size-full object-cover" src={thumbnailUrl} alt="" />
-        </span>
+        <PlaceImage src={thumbnailUrl} categoryId={categoryId} className="size-12 shrink-0 rounded-input" />
         <span className="flex flex-1 flex-col">
           <span className="mb-1 text-lg font-bold">{name}</span>
           <span className="mb-2 text-sm text-muted">
@@ -55,9 +55,7 @@ export default function PlaceConfirmCard({
   // Big card on Place Found
   return (
     <article className="mb-4 overflow-hidden rounded-card bg-surface shadow-card">
-      <div className="block h-48 overflow-hidden bg-border">
-        <img className="size-full object-cover" src={thumbnailUrl} alt="" />
-      </div>
+      <PlaceImage src={thumbnailUrl} categoryId={categoryId} className="h-48" />
       <div className="p-3">
         <h2 className="mb-1 text-lg font-bold">{name}</h2>
         <p className="mb-2 text-sm text-muted">{subtitle}</p>

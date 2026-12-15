@@ -7,6 +7,7 @@ import { castVote, getPlace, getPlaceVotes } from '../api/places'
 import { useApi } from '../hooks/useApi'
 import { LoadingState, ErrorState } from '../components/LoadState'
 import Button from '../components/Button'
+import PlaceImage from '../components/PlaceImage.jsx'
 
 
 // Just the first name, so "Samantha Chen" reads as "Samantha"
@@ -30,8 +31,7 @@ export default function PlaceDetail() {
     (options) => (savedPlaceId ? getPlaceVotes(savedPlaceId, options) : Promise.resolve(null)),
     [savedPlaceId],
   )
-  // If the photo link is broken we fall back to the plain peach block behind it
-  const [photoFailed, setPhotoFailed] = useState(false)
+
   const [voteError, setVoteError] = useState('')
   // True while a vote is being saved, so a second tap can't send another one
   const [voting, setVoting] = useState(false)
@@ -97,16 +97,12 @@ export default function PlaceDetail() {
         <BackLink to={`/city/${place.cityId}`} label={`Back to ${place.cityName}`} className="mb-6" />
       </div>
 
-      <div className="relative mx-5 h-56 overflow-hidden rounded-card bg-peach">
-        {place.photoUrl && !photoFailed && (
-          <img
-            className="size-full object-cover"
-            src={place.photoUrl}
-            alt={`${place.name} from the original post`}
-            onError={() => setPhotoFailed(true)}
-          />
-        )}
-      </div>
+      <PlaceImage
+        src={place.photoUrl}
+        categoryId={place.categoryId}
+        alt={`${place.name} from the original post`}
+        className="mx-5 h-56 rounded-card"
+      />
 
       <div className="px-5 py-5">
         <h1 className="text-3xl font-semibold tracking-tight">{place.name}</h1>

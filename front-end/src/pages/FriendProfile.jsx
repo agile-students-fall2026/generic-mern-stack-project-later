@@ -9,6 +9,7 @@ import { getConfig } from '../api/config'
 import { getMyProfile } from '../api/users'
 import BackLink from '../components/BackLink'
 import Button from '../components/Button'
+import PlaceImage from '../components/PlaceImage.jsx'
 
 // "2025-03-01" -> "Mar 2025". timeZone UTC so the month doesn't shift a day back in New York.
 function formatMonthYear(isoDate) {
@@ -139,7 +140,7 @@ export default function FriendProfile() {
           {recentlySaved.map((item) => (
             <li key={item.savedPlaceId}>
               <Link to={`/place/${item.placeId}`} className="-mx-2 flex items-center gap-3 rounded-input px-2 py-3 hover:bg-subtle focus-visible:outline-3 focus-visible:outline-brand">
-                <img src={item.thumbnailUrl} alt="" className="size-12 shrink-0 rounded-input bg-peach object-cover" />
+                <PlaceImage src={item.thumbnailUrl} categoryId={item.categoryId} className="size-12 shrink-0 rounded-input" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{item.name}</p>
                   <p className="truncate text-sm text-muted">
