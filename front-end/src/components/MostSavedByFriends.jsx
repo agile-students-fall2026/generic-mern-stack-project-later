@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { useApi } from '../hooks/useApi.js'
 import { getMostSavedByFriends } from '../api/friends.js'
 import CategoryTag from './CategoryTag.jsx'
-import Button from './Button.jsx'
+import { LoadingState, ErrorState } from './LoadState.jsx'
 
 /**
  * home section (#80): places friends saved most, from GET /api/friends/most-saved.
@@ -18,13 +18,10 @@ export default function MostSavedByFriends() {
     <section className="px-4 pb-6 pt-2" aria-labelledby="friends-saved-title">
       <h2 id="friends-saved-title" className="mb-3 text-lg font-semibold">Most saved by friends</h2>
 
-      {status === 'loading' && <p className="text-muted" role="status">Loading…</p>}
+      {status === 'loading' && <LoadingState />}
 
       {status === 'error' && (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-muted">Couldn&apos;t load what your friends are saving.</p>
-          <Button onClick={retry}>Try again</Button>
-        </div>
+        <ErrorState message="Couldn't load what your friends are saving." onRetry={retry} />
       )}
 
       {status === 'ready' && places.length === 0 && (

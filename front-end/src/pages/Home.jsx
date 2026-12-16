@@ -6,6 +6,7 @@ import { useInvitations } from '../hooks/useInvitations.js'
 import CityListCard from '../components/CityListCard.jsx'
 import MostSavedByFriends from '../components/MostSavedByFriends.jsx'
 import InviteBanner from '../components/InviteBanner.jsx'
+import { LoadingState, ErrorState } from '../components/LoadState.jsx'
 
 export default function Home() {
   const { data: cities, loading, error, retry } = useApi(getMyCityLists)
@@ -17,16 +18,8 @@ export default function Home() {
     if (result) retry()
   }
 
-  if (loading) return <p className="px-5 py-10 text-muted" role="status">Loading your lists…</p>
-
-  if (error) {
-    return (
-      <div className="px-5 py-10">
-        <p role="alert">{error.message}</p>
-        <Button className="mt-4" onClick={retry}>Try again</Button>
-      </div>
-    )
-  }
+  if (loading) return <LoadingState message="Loading your lists…" />
+  if (error) return <ErrorState message={error.message} onRetry={retry} />
 
   return (
     <section>

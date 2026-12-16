@@ -11,6 +11,11 @@ if (runtimeBase == null && !import.meta.env.VITE_API_URL && import.meta.env.MODE
   console.warn('VITE_API_URL is not set. Copy front-end/.env.example to front-end/.env.')
 }
 
+const UNREACHABLE_MESSAGE = "Can't reach the server. Check your connection and try again."
+
+// nginx answers with one of these when the back-end is down
+const GATEWAY_ERRORS = [502, 503, 504]
+
 // status 0 = couldn't reach the server at all
 export class ApiError extends Error {
   constructor(message, status) {
@@ -33,7 +38,7 @@ function handleExpiredSession() {
 const NO_SESSION_REDIRECT = ['/api/users/me/password']
 
 async function request(path, { method = 'GET', body, signal } = {}) {
-    const headers = {}
+  const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -50,14 +55,14 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     // we cancelled it ourselves, let the page ignore it
     if (err.name === 'AbortError') throw err
     // fetch only throws here if the server is down
-    throw new ApiError("Can't reach the server. Is the back-end running?", 0)
+    throw new ApiError(UNREACHABLE_MESSAGE, 0)
   }
 
   // some routes might not send a body back
   const data = await response.json().catch(() => null)
 
   // back-end sends errors as { error: "..." }
-    if (!response.ok) {
+  if (!response.ok) {
     // A 401 from a login/signup attempt means "wrong password", not "session expired"
     if (
       response.status === 401 &&
@@ -65,6 +70,11 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       !NO_SESSION_REDIRECT.includes(path)
     ) {
       handleExpiredSession()
+    }
+
+    // Our back-end always replies with JSON, so no JSON means nginx sent this
+    if (GATEWAY_ERRORS.includes(response.status) && data === null) {
+      throw new ApiError(UNREACHABLE_MESSAGE, 0)
     }
 
     throw new ApiError(data?.error || `Request failed (${response.status})`, response.status)

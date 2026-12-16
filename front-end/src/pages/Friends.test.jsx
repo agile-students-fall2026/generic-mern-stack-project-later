@@ -92,3 +92,22 @@ it('shows the server error when sending fails and keeps Add available', async ()
     expect((await screen.findByRole('alert')).textContent).toBe('Request already sent.')
     expect(screen.getByRole('button', { name: 'Add @ana' }).disabled).toBe(false)
 })
+
+
+it('shows one clear message when the back-end is down, then reloads everything', async () => {
+    let down = true
+    const reply = (value) => () => (down ? new Response('<html>502 Bad Gateway</html>', { status: 502 }) : json(value))
+    mount({
+        'GET /api/friends': reply([{ ...ben, sharedCities: [] }]),
+        'GET /api/friends/requests': reply([{ id: 'r_1', from: ana, createdAt: '2026-12-01T00:00:00Z' }]),
+    })
+
+    expect(screen.getByRole('status').textContent).toBe('Loading friends…')
+    expect((await screen.findByRole('alert')).textContent).toContain("Can't reach the server")
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+
+    down = false
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('link', { name: /Ben Ito/ })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Accept @ana' })).toBeTruthy()
+})
