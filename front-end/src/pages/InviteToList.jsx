@@ -15,7 +15,6 @@ export default function InviteToList() {
 function InviteForm({ cityId }) {
   const { data, loading, error, retry, setData } = useApi((options) => getInviteToListData(cityId, options), [cityId])
   const [selectedIds, setSelectedIds] = useState(() => new Set())
-  const [copyMessage, setCopyMessage] = useState('')
   const [submitMessage, setSubmitMessage] = useState('')
   const [submitError, setSubmitError] = useState('')
   const [sending, setSending] = useState(false)
@@ -43,16 +42,6 @@ function InviteForm({ cityId }) {
     })
     setSubmitMessage('')
     setSubmitError('')
-  }
-
-  async function copyInviteLink() {
-    const url = `${window.location.origin}${data.invitePath}`
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopyMessage('Copied!')
-    } catch {
-      setCopyMessage(url)
-    }
   }
 
   async function handleInvite() {
@@ -132,8 +121,6 @@ function InviteForm({ cityId }) {
         </div>
       </section>
       <div className="mt-8 flex flex-col gap-3">
-        <Button variant="secondary" onClick={copyInviteLink}>Copy invite link</Button>
-        {copyMessage && <p role="status" className="break-all text-center text-sm text-muted">{copyMessage}</p>}
         <Button disabled={selectedIds.size === 0 || sending} onClick={handleInvite}>
           {sending ? 'Sending…' : 'Invite friends'}
         </Button>

@@ -62,8 +62,6 @@ async function getInviteOptions(list, userId) {
     ownerId: String(list.ownerId),
     currentUserId: String(userId),
     description: list.description,
-    inviteCode: list.inviteCode,
-    invitePath: `/join/${list.inviteCode}`,
     members,
     friendsToInvite: friends
       .filter((friend) => !memberIds.has(friend.id))

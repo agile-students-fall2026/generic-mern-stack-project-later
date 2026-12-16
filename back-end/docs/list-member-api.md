@@ -7,7 +7,7 @@ pending invitations survive page reloads, but reset when the server restarts.
 | Method and path | Response / request |
 | --- | --- |
 | `GET /api/lists/:listId/members` | Array of public users (`id`, `name`, `username`, `photoUrl`) in membership order. |
-| `GET /api/cities/:cityId/invite-options` | The current user's joined list: `status`, `cityId`, `cityName`, `listId`, `ownerId`, `currentUserId`, `description`, `inviteCode`, `invitePath`, `members`, `friendsToInvite`. Friends exclude current members and include an `alreadyInvited` flag for pending invites. |
+| `GET /api/cities/:cityId/invite-options` | The current user's joined list: `status`, `cityId`, `cityName`, `listId`, `ownerId`, `currentUserId`, `description`, `members`, `friendsToInvite`. Friends exclude current members and include an `alreadyInvited` flag for pending invites. |
 | `POST /api/lists/:listId/invites` | Body `{ "toUserIds": ["u_5"] }`; returns `{ "ok": true, "created": [...] }`. Each created invite has `id`, `listId`, `fromUserId`, `toUserId`, `status: "pending"`, and `createdAt`. |
 
 Both reads and writes require membership of the selected list. Missing or inaccessible
@@ -18,7 +18,6 @@ so repeated submissions are safe; `created` can be empty. Declined invitations c
 be sent again. Responses never include email addresses or passwords.
 
 `FriendProfile` can reuse the POST endpoint after resolving its target list ID.
-The invite link path is preserved from the existing UI contract; these routes do
-not add a `/join/:code` handler or implement accepting/declining invitations.
+These routes do not implement accepting/declining invitations.
 
 Run `npm run coverage` from `back-end` for HTTP contract and regression tests.

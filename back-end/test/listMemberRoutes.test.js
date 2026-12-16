@@ -59,8 +59,9 @@ describe("List member and outgoing invitation routes", function () {
     expect(response.status).to.equal(200);
     expect(response.body).to.include({
       status: "ready", cityId: idOf("cities", "c_paris"), cityName: "Paris", listId: paris,
-      ownerId: me, currentUserId: me, invitePath: "/join/PAR-7Q2K",
+      ownerId: me, currentUserId: me,
     });
+    expect(response.body).not.to.have.any.keys("inviteCode", "invitePath");
     expect(response.body.members).to.deep.equal((await get(`/lists/${paris}/members`)).body);
     expect(response.body.friendsToInvite).to.have.length(1);
     expect(response.body.friendsToInvite[0]).to.include({ id: idOf("users", "u_5"), alreadyInvited: false });

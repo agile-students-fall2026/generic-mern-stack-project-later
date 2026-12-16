@@ -255,7 +255,6 @@ This is the core flow of the app: paste a link, and Later? figures out the place
 
 - **Choose friends:** Check the friends to invite.
 - **Already in:** Shows current members so you don't invite someone twice.
-- **Copy invite link:** Creates a shareable link for friends who aren't on Later? yet, or to paste into a group chat.
 - **Invite friends** sends the invites. Invited friends see the banner on their Home screen and the [Accept Invite](#accept-invite) screen.
 
 ---

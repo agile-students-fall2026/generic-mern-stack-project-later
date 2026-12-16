@@ -8,7 +8,7 @@ const member = { id: 'server_owner', name: 'Server Owner', username: 'owner', ph
 const friend = { id: 'server_friend', name: 'Server Friend', username: 'friend', photoUrl: '', alreadyInvited: false }
 const options = {
   status: 'ready', cityId: 'c_paris', cityName: 'Paris', listId: 'server_list',
-  currentUserId: member.id, ownerId: member.id, invitePath: '/join/SERVER-CODE',
+  currentUserId: member.id, ownerId: member.id,
   members: [member], friendsToInvite: [friend],
 }
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status })
@@ -106,16 +106,11 @@ describe('InviteToList API integration', () => {
     expect(checkbox.disabled).toBe(true)
   })
 
-  it('reads pending status from the server and copying a link never sends an invitation', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  it('reads pending status from the server', async () => {
     fetch.mockResolvedValueOnce(json({ ...options, friendsToInvite: [{ ...friend, alreadyInvited: true }] }))
     renderPage()
     expect((await screen.findByRole('checkbox')).disabled).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
-    expect(await screen.findByText('Copied!')).toBeTruthy()
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/join/SERVER-CODE`)
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Invite already sent')).toBeTruthy()
   })
 
   it('shows load errors with retry, and supports an empty friend list', async () => {
