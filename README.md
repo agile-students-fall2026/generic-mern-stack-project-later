@@ -1,5 +1,9 @@
 # Later
 
+**Live app: http://134.209.170.97** (open it on your phone)
+
+The live site runs on a DigitalOcean Droplet. nginx serves the built front-end and forwards `/api` requests to the Express back-end, which uses MongoDB Atlas. To run Later on your own machine, see [Run Later locally](#run-later-locally).
+
 ## Project Description
 Later is a mobile web app for the places you and your friends keep sending each other but never get around to visiting. Instead of letting restaurant recommendations, thrift stores, and weekend ideas disappear in a group chat, you can paste a TikTok link into Later. The app identifies the place and adds it to a shared list and map for the right city. If it cannot identify the place, you can choose from suggested matches or search for it yourself.
 
@@ -81,6 +85,7 @@ Open `back-end/.env` and fill in the values:
 | `JWT_SECRET` | Any long random string, for example the output of `openssl rand -hex 32`. |
 | `JWT_EXPIRES_IN` | Leave as `30d`, the team default. A login lasts 30 days. |
 | `GOOGLE_PLACES_API_KEY` | See [Google setup](#google-setup). Optional for most work. |
+| `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API. For local work use `http://localhost:5173` (use the port Vite prints). |
 
 Fill the `later` database with demo data, then start the server. **Seeding
 replaces everything in the shared `later` database, so tell your team first.**
@@ -147,6 +152,21 @@ npm run build
 
 Vite writes the production build to `front-end/dist/`.
 
+## Deployment
+
+The live app runs on a single DigitalOcean Droplet (Ubuntu):
+
+- nginx serves the built front-end (the output of `npm run build`) and forwards `/api` requests to the Express back-end.
+- The back-end reads `back-end/.env` when it starts. The front-end reads `front-end/.env.production` at build time, which leaves `VITE_API_URL` empty so the browser calls the API on the same origin.
+- The production database is MongoDB Atlas.
+
+Environment variable names (values are never committed and are shared with the admins through the team messenger):
+
+- `back-end/.env`: `PORT`, `MONGODB_URI`, `MONGODB_URI_TEST`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `GOOGLE_PLACES_API_KEY`, `CORS_ORIGINS`
+- `front-end/.env`: `VITE_API_URL`, `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_MAP_ID`
+
+See `back-end/.env.example`, `front-end/.env.example` and [docs/production-secrets.md](docs/production-secrets.md). Restart the back-end after editing `back-end/.env`, and rebuild the front-end after editing `front-end/.env`.
+
 ## Google setup
 
 Google keys are optional. Without them the app still runs, but place search
@@ -180,3 +200,4 @@ Restart both servers after editing a `.env` file.
 - **`mocha: command not found`**: run `npm install` in `back-end`.
 - **`Another Mocha run is using later-test. Retry after it finishes.`**: only one person can run `npm test` at a time because everyone shares the test database. Wait for the other run to finish and try again. If it still says this after 5 minutes, the other run crashed and the lock has expired on its own, so run it again.
 - **`MONGODB_URI_TEST must select later-test`**: the test connection string must end in `/later-test`.
+- **Browser shows a CORS error or requests are blocked**: set `CORS_ORIGINS` in `back-end/.env` to the origin Vite prints (for example `http://localhost:5173`) and restart the back-end.
