@@ -2,7 +2,6 @@ import { Link } from 'react-router'
 import { useApi } from '../hooks/useApi.js'
 import { getMostSavedByFriends } from '../api/friends.js'
 import CategoryTag from './CategoryTag.jsx'
-import Button from './Button.jsx'
 import { LoadingState, ErrorState } from './LoadState.jsx'
 
 /**
