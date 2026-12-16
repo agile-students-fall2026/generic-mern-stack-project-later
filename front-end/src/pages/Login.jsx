@@ -72,9 +72,6 @@ export default function Login() {
         <h2 className="text-4xl leading-tight font-bold tracking-tight">
           Welcome back.
         </h2>
-        <p className="mt-2 text-base leading-relaxed text-muted">
-          Your friends saved 6 new places since you left.
-        </p>
       </section>
 
       {/* Login form */}
