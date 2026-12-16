@@ -46,6 +46,11 @@ export default function Signup() {
   // Result of the last username check from the server: { name, available }
   const [availability, setAvailability] = useState(null)
 
+  // True while the signup request is running
+  const [submitting, setSubmitting] = useState(false)
+  // The username whose availability check failed (server unreachable)
+  const [checkFailedFor, setCheckFailedFor] = useState('')
+
   const cleanedUsername = username.trim().toLowerCase()
 
   // Ask the server whether the username is free, shortly after the user stops typing.
@@ -59,7 +64,8 @@ export default function Signup() {
         const result = await checkUsernameAvailable(cleanedUsername, { signal: controller.signal })
         setAvailability({ name: cleanedUsername, available: result.available })
       } catch {
-        // Cancelled or server problem: ignore. The server checks again on submit.
+        // Ignore cancelled checks. For a real failure, stop the "Checking…" hint.
+        if (!controller.signal.aborted) setCheckFailedFor(cleanedUsername)
       }
     }, 400)
 
@@ -75,7 +81,7 @@ export default function Signup() {
   const checked = availability && availability.name === cleanedUsername ? availability : null
   const isTaken = formatOk && checked && !checked.available
   const isAvailable = formatOk && checked && checked.available
-  const isChecking = formatOk && !checked
+  const isChecking = formatOk && !checked && checkFailedFor !== cleanedUsername
 
   // Only show an error once the field has been touched; otherwise the message is empty.
   // "Taken" shows right away, because the user has already typed enough to know.
@@ -88,6 +94,9 @@ export default function Signup() {
   let usernameHint = 'Letters, numbers, and underscores.'
   if (isChecking) usernameHint = 'Checking…'
   if (isAvailable) usernameHint = 'Username is available.'
+  if (formatOk && !checked && checkFailedFor === cleanedUsername) {
+    usernameHint = "Couldn't check right now. We'll check again when you sign up."
+  }
 
   // Runs when the form is submitted (button click or Enter key)
   async function handleSubmit(event) {
@@ -100,12 +109,15 @@ export default function Signup() {
     if (validateUsername(username) || validateEmail(email) || validatePassword(password)) return
     if (isTaken) return
 
+    setSubmitting(true)
     try {
       await signup({ username: username.trim(), email: email.trim(), password })
       navigate('/', { replace: true })
     } catch (err) {
       // e.g. "That username is taken." or "That email is already in use."
       setFormError(err.message)
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -159,8 +171,8 @@ export default function Signup() {
           </p>
         )}
 
-        <Button type="submit" className="mt-2 w-full">
-          Create account
+        <Button type="submit" className="mt-2 w-full" disabled={submitting}>
+          {submitting ? 'Creating account…' : 'Create account'}
         </Button>
       </form>
 
