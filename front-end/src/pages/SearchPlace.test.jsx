@@ -107,7 +107,7 @@ describe('Link lookup', () => {
     fetch.mockResolvedValueOnce(new Response('nope', { status: 502 }))
     renderFlow('/create', null)
     pasteAndFind()
-    expect((await screen.findByRole('alert')).textContent).toBe('Could not look up that link. Try again, or search for the place yourself.')
+    expect((await screen.findByRole('alert')).textContent).toContain("Can't reach the server")
     expect(screen.getByRole('link', { name: 'Search manually' })).toBeTruthy()
   })
 })

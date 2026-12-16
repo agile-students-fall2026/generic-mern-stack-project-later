@@ -52,6 +52,13 @@ export default function Friends() {
   )
 
   const requests = useApi(getFriendRequests)
+
+  // When the server is down both requests fail, so one "Try again" reloads both
+  function retryAll() {
+    retry()
+    if (requests.error) requests.retry()
+  }
+
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
@@ -119,7 +126,7 @@ export default function Friends() {
       {actionError && <p role="alert" className="rounded-card bg-peach px-4 py-3 text-sm text-ink">{actionError}</p>}
 
       {requests.error ? (
-        <ErrorState message={requests.error.message} onRetry={requests.retry} />
+        !error && <ErrorState message={requests.error.message} onRetry={requests.retry} />
       ) : requests.data?.length > 0 && (
         <section aria-labelledby="friend-requests-heading" className="flex flex-col gap-2">
           <h2 id="friend-requests-heading" className="text-lg">Friend requests</h2>
@@ -156,7 +163,7 @@ export default function Friends() {
         {loading ? (
           <LoadingState message="Loading friends…" />
         ) : error ? (
-          <ErrorState message={error.message} onRetry={retry} />
+          <ErrorState message={error.message} onRetry={retryAll} />
         ) : friends.length === 0 ? (
           <p className="text-sm text-muted">You haven't added any friends yet.</p>
         ) : visibleFriends.length === 0 ? (
